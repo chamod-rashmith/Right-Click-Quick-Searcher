@@ -1,0 +1,66 @@
+# 🔍 Right-Click Quick Searcher
+
+A premium, modern Chrome extension that lets you highlight text on any webpage, right-click, and instantly search for it across default and custom search engines.
+
+It features a beautiful glassmorphic settings dashboard to manage your search engines and incorporates dynamic emoji indicators in the context menu to give it a rich, modern feel.
+
+---
+
+## ✨ Features
+
+- **Double-Click & Search**: Highlight any word or phrase, right-click, and search immediately.
+- **Emoji-Enhanced Context Menu**: High-visibility emoji icons next to search engines in the right-click menu (e.g. 📊 MathWorks, 📖 Wikipedia, 🌐 MDN Web Docs, 💬 Stack Overflow, 🔍 Google).
+- **Custom Engines**: Add any custom search engine (like YouTube, GitHub, Translate) by simply entering its search URL with a `%s` placeholder.
+- **Auto-Favicon Fetching**: Custom engines automatically fetch and display their respective high-res favicons in the settings dashboard.
+- **Live Sync Settings**: Enabling/disabling or adding/deleting engines updates your context menu instantly across all active browser windows.
+- **Stunning UI**: Designed with **Plus Jakarta Sans** typography, soft micro-interactions, fade-in animations, custom-themed scrollbars, and an iOS-style smooth toggle.
+
+---
+
+## 🚀 Installation
+
+Follow these quick steps to load the extension in Developer Mode:
+
+1. **Download/Clone** this repository to your local machine:
+   ```bash
+   git clone https://github.com/your-username/right-click-quick-searcher.git
+   ```
+2. Open Google Chrome and navigate to `chrome://extensions/`.
+3. Enable **Developer mode** by toggling the switch in the top-right corner.
+4. Click the **Load unpacked** button in the top-left corner.
+5. Select the project directory (`Right-Click Quick Searcher`) that contains the `manifest.json` file.
+6. The extension is now active! Click the extension puzzle icon in the toolbar and pin **Right-Click Quick Searcher** for easy access.
+
+---
+
+## 📖 How to Use
+
+### 1. Instant Searching
+- Select/highlight any text on any webpage.
+- Right-click the highlighted text.
+- Choose your desired engine (e.g. `📊 Search MathWorks for "Content"`).
+- The search results will open instantly in a new tab.
+
+### 2. Managing Engines
+- Click the extension icon in the Chrome toolbar to open the settings popup.
+- Use the **toggles** to show/hide specific search engines in your right-click menu.
+- **Add custom engines** by specifying a Name and Search URL.
+  - *Example Search URL (YouTube)*: `https://www.youtube.com/results?search_query=%s`
+  - *Note*: Ensure your URL includes `%s` where the search query should be inserted.
+- **Delete custom engines** instantly by clicking the trash icon next to them.
+
+---
+
+## 🛠️ Technology Stack
+
+- **Core API**: Manifest V3, Chrome Context Menus API, Chrome Storage Sync API
+- **Logic**: Vanilla Javascript (ES6)
+- **Styling**: Vanilla CSS (Variables, Flexbox, Keyframes, Custom Scrollbars)
+- **Typography**: Google Fonts (Plus Jakarta Sans)
+- **Favicons**: Google Favicon Service API
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.

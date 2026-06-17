@@ -1,0 +1,100 @@
+const DEFAULT_ENGINES = [
+  { id: "mathworks", name: "MathWorks", url: "https://www.mathworks.com/search/site_search.html?q=%s", enabled: true, isDefault: true },
+  { id: "wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=%s", enabled: true, isDefault: true },
+  { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/search?q=%s", enabled: true, isDefault: true },
+  { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/search?q=%s", enabled: true, isDefault: true },
+  { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
+];
+
+// Helper to get an emoji icon for the engine based on its ID, name, or URL
+function getEngineEmoji(engine) {
+  const id = (engine.id || "").toLowerCase();
+  const name = (engine.name || "").toLowerCase();
+  const url = (engine.url || "").toLowerCase();
+
+  if (id.includes("mathworks") || name.includes("mathworks")) return "📊";
+  if (id.includes("wikipedia") || name.includes("wikipedia")) return "📖";
+  if (id.includes("mdn") || name.includes("mdn")) return "🌐";
+  if (id.includes("stackoverflow") || name.includes("stack overflow") || name.includes("stack-overflow")) return "💬";
+  if (id.includes("google") || name.includes("google")) return "🔍";
+  if (id.includes("youtube") || name.includes("youtube") || name.includes("you tube")) return "🎥";
+  if (id.includes("github") || name.includes("github")) return "💻";
+  if (id.includes("reddit") || name.includes("reddit")) return "🤖";
+  if (id.includes("twitter") || name.includes("twitter") || id === "x" || name === "x") return "🐦";
+  if (id.includes("bing") || name.includes("bing")) return "🔎";
+  if (id.includes("yahoo") || name.includes("yahoo")) return "🟣";
+  if (id.includes("amazon") || name.includes("amazon")) return "🛒";
+
+  // Generic fallback emojis based on keywords
+  if (name.includes("search") || url.includes("search")) return "🔍";
+  if (name.includes("doc") || url.includes("doc") || name.includes("wiki") || url.includes("wiki")) return "📚";
+  if (name.includes("code") || name.includes("dev") || url.includes("developer")) return "💻";
+  if (name.includes("video") || name.includes("watch") || url.includes("video")) return "🎬";
+  if (name.includes("social") || name.includes("chat") || name.includes("forum")) return "💬";
+  
+  return "🚀"; // Default fallback emoji
+}
+
+// Rebuild context menus from stored settings
+function initializeContextMenus() {
+  chrome.contextMenus.removeAll(() => {
+    if (chrome.runtime.lastError) {
+      console.warn("Error clearing context menus:", chrome.runtime.lastError.message);
+    }
+    chrome.storage.sync.get("engines", (data) => {
+      const engines = data.engines || DEFAULT_ENGINES;
+      engines.forEach((engine) => {
+        if (engine.enabled) {
+          const emoji = getEngineEmoji(engine);
+          chrome.contextMenus.create({
+            id: engine.id,
+            title: `${emoji} Search ${engine.name} for "%s"`,
+            contexts: ["selection"]
+          }, () => {
+            if (chrome.runtime.lastError) {
+              console.warn(`Error creating menu item for ${engine.name}:`, chrome.runtime.lastError.message);
+            }
+          });
+        }
+      });
+    });
+  });
+}
+
+// Setup listeners
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.sync.get("engines", (data) => {
+    if (!data.engines) {
+      chrome.storage.sync.set({ engines: DEFAULT_ENGINES }, () => {
+        initializeContextMenus();
+      });
+    } else {
+      initializeContextMenus();
+    }
+  });
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  initializeContextMenus();
+});
+
+// Watch for modifications in user settings to dynamically update menus
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "sync" && changes.engines) {
+    initializeContextMenus();
+  }
+});
+
+// Handle clicking of menu item
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  const engineId = info.menuItemId;
+  chrome.storage.sync.get("engines", (data) => {
+    const engines = data.engines || DEFAULT_ENGINES;
+    const engine = engines.find((e) => e.id === engineId);
+    if (engine && info.selectionText) {
+      const encodedText = encodeURIComponent(info.selectionText.trim());
+      const targetUrl = engine.url.replace("%s", encodedText);
+      chrome.tabs.create({ url: targetUrl });
+    }
+  });
+});

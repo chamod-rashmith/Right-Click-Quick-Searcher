@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Searcher Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <h1>Quick Searcher</h1>
+      </div>
+      <span class="badge">Lite V1.0</span>
+    </header>
+
+    <main class="app-main">
+      <section class="engines-section">
+        <h2>Search Engines</h2>
+        <div id="engines-list" class="engines-list">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <section class="add-section">
+        <h2>Add Custom Engine</h2>
+        <form id="add-engine-form" class="add-form">
+          <div class="input-group">
+            <label for="engine-name">Name</label>
+            <input type="text" id="engine-name" placeholder="e.g. YouTube" required autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="engine-url">Search URL</label>
+            <input type="url" id="engine-url" placeholder="e.g. https://www.youtube.com/results?search_query=%s" required autocomplete="off">
+            <span class="input-tip">Use <code>%s</code> where the highlighted text should be inserted.</span>
+          </div>
+          <button type="submit" class="btn-submit">
+            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Engine
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Highlight text on any webpage, right-click, and select an engine to search instantly.</p>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
