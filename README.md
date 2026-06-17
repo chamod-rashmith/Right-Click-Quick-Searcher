@@ -63,4 +63,4 @@ Follow these quick steps to load the extension in Developer Mode:
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+Proprietary & Confidential. All Rights Reserved. This project is private, not open-source, and unauthorized copying, distribution, or modification of these files is strictly prohibited.
