@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const engineNameInput = document.getElementById("engine-name");
   const engineUrlInput = document.getElementById("engine-url");
 
+  // Premium & Preferences UI Elements
+  const appBadge = document.getElementById("app-badge");
+  const premiumCard = document.getElementById("premium-card-body");
+  const bubbleSwitchContainer = document.getElementById("bubble-switch-container");
+  const bubbleToggle = document.getElementById("bubble-enabled-toggle");
+
   // Load and render engines
   function loadEngines() {
     chrome.storage.sync.get("engines", (data) => {
@@ -182,6 +188,163 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // --- Premium Activation & Bubble Logic ---
+
+  function checkAndRenderPremiumStatus() {
+    getPremiumStatus().then((status) => {
+      if (status.active) {
+        // UI is Premium Active
+        appBadge.textContent = "Premium ✨";
+        appBadge.classList.add("premium-active");
+        
+        // Configure Bubble Toggle
+        bubbleToggle.removeAttribute("disabled");
+        bubbleSwitchContainer.removeAttribute("title");
+        bubbleSwitchContainer.style.cursor = "pointer";
+        
+        // Render Premium Card in active state
+        renderPremiumActiveCard(status.code);
+      } else {
+        // UI is Lite (non-premium)
+        appBadge.textContent = "Lite V1.0";
+        appBadge.classList.remove("premium-active");
+        
+        // Disable Bubble Toggle
+        bubbleToggle.setAttribute("disabled", "true");
+        bubbleToggle.checked = false;
+        bubbleSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
+        bubbleSwitchContainer.style.cursor = "not-allowed";
+        
+        // Render Premium Form
+        renderPremiumFormCard();
+      }
+    });
+  }
+
+  function renderPremiumActiveCard(code) {
+    premiumCard.parentElement.classList.add("active-state");
+    premiumCard.innerHTML = `
+      <div class="premium-header animate-fade-in">
+        <span class="premium-title">💎 Premium Status: Active</span>
+        <p class="premium-description">You have unlocked all Pro features! Thank you for supporting the development.</p>
+      </div>
+      <div class="premium-active-row animate-fade-in">
+        <span class="premium-active-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #d97706;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          License Active
+        </span>
+        <button class="btn-deactivate" id="deactivate-btn">Deactivate</button>
+      </div>
+    `;
+    
+    document.getElementById("deactivate-btn").addEventListener("click", () => {
+      setPremiumStatus(false).then(() => {
+        chrome.storage.sync.set({ bubbleEnabled: false }, () => {
+          checkAndRenderPremiumStatus();
+        });
+      });
+    });
+  }
+
+  function renderPremiumFormCard() {
+    premiumCard.parentElement.classList.remove("active-state");
+    premiumCard.innerHTML = `
+      <div class="premium-header">
+        <span class="premium-title">Unlock Premium Mode</span>
+        <p class="premium-description">Enter a license key to unlock the Inline Hover Search Bubble and future Pro features.</p>
+      </div>
+      <form id="premium-form" class="premium-form">
+        <div class="premium-input-group">
+          <input type="text" id="premium-code-input" placeholder="e.g. PRO-BUBBLE-2026" required autocomplete="off">
+          <button type="submit" class="btn-premium-activate" id="premium-btn">Activate</button>
+        </div>
+        <div class="premium-dev-helper">
+          <span>Try: <code>PRO-BUBBLE-2026</code> or <code>QUICK-SEARCH-PRO</code></span>
+        </div>
+        <div class="premium-message" id="premium-message"></div>
+      </form>
+    `;
+    
+    const form = document.getElementById("premium-form");
+    if (form) {
+      form.addEventListener("submit", handlePremiumSubmit);
+    }
+  }
+
+  function handlePremiumSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("premium-code-input");
+    const message = document.getElementById("premium-message");
+    if (!input || !message) return;
+    const code = input.value.trim();
+    
+    if (checkCode(code)) {
+      message.className = "premium-message success animate-fade-in";
+      message.textContent = "Premium activated successfully! ✨";
+      
+      setTimeout(() => {
+        setPremiumStatus(true, code).then(() => {
+          chrome.storage.sync.set({ bubbleEnabled: true }, () => {
+            bubbleToggle.checked = true;
+            checkAndRenderPremiumStatus();
+          });
+        });
+      }, 800);
+    } else {
+      message.className = "premium-message error";
+      message.textContent = "Invalid code. Please try again.";
+      message.style.animation = 'none';
+      message.offsetHeight; /* trigger reflow */
+      message.style.animation = null;
+    }
+  }
+
+  function loadBubbleSettings() {
+    chrome.storage.sync.get("bubbleEnabled", (data) => {
+      getPremiumStatus().then((status) => {
+        if (status.active) {
+          bubbleToggle.checked = data.bubbleEnabled !== false;
+        } else {
+          bubbleToggle.checked = false;
+        }
+      });
+    });
+  }
+
+  // Handle Switch clicks for lock guidance
+  bubbleSwitchContainer.addEventListener("click", (e) => {
+    if (bubbleToggle.disabled) {
+      e.preventDefault();
+      
+      const activationCard = document.getElementById("premium-activation-card");
+      if (activationCard) {
+        activationCard.scrollIntoView({ behavior: "smooth" });
+      }
+      
+      const cardBody = document.getElementById("premium-card-body").parentElement;
+      if (cardBody) {
+        cardBody.classList.add("glow-highlight");
+        setTimeout(() => {
+          cardBody.classList.remove("glow-highlight");
+        }, 3000);
+      }
+      
+      setTimeout(() => {
+        const codeInput = document.getElementById("premium-code-input");
+        if (codeInput) codeInput.focus();
+      }, 500);
+    }
+  });
+
+  bubbleToggle.addEventListener("change", () => {
+    chrome.storage.sync.set({ bubbleEnabled: bubbleToggle.checked });
+  });
+
   // Initial load
   loadEngines();
+  checkAndRenderPremiumStatus();
+  loadBubbleSettings();
 });

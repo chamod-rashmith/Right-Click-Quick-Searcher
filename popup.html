@@ -19,7 +19,7 @@
         </svg>
         <h1>Quick Searcher</h1>
       </div>
-      <span class="badge">Lite V1.0</span>
+      <span class="badge" id="app-badge">Lite V1.0</span>
     </header>
 
     <main class="app-main">
@@ -27,6 +27,42 @@
         <h2>Search Engines</h2>
         <div id="engines-list" class="engines-list">
           <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <section class="preferences-section">
+        <h2>Extension Options</h2>
+        <div class="preference-card">
+          <div class="preference-item">
+            <div class="preference-info">
+              <span class="preference-title">Inline Hover Search Bubble <span class="premium-badge-pill">Premium</span></span>
+              <p class="preference-desc">Display a floating search widget above highlighted text</p>
+            </div>
+            <label class="switch" id="bubble-switch-container">
+              <input type="checkbox" id="bubble-enabled-toggle" disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="premium-section" id="premium-activation-card">
+        <h2>💎 Premium Access</h2>
+        <div class="premium-card" id="premium-card-body">
+          <div class="premium-header">
+            <span class="premium-title">Unlock Premium Mode</span>
+            <p class="premium-description">Enter a license key to unlock the Inline Hover Search Bubble and future Pro features.</p>
+          </div>
+          <form id="premium-form" class="premium-form">
+            <div class="premium-input-group">
+              <input type="text" id="premium-code-input" placeholder="e.g. PRO-BUBBLE-2026" required autocomplete="off">
+              <button type="submit" class="btn-premium-activate" id="premium-btn">Activate</button>
+            </div>
+            <div class="premium-dev-helper">
+              <span>Try: <code>PRO-BUBBLE-2026</code> or <code>QUICK-SEARCH-PRO</code></span>
+            </div>
+            <div class="premium-message" id="premium-message"></div>
+          </form>
         </div>
       </section>
 
@@ -69,6 +105,7 @@
     </footer>
   </div>
 
+  <script src="premium.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

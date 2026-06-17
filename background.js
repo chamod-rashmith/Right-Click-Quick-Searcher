@@ -98,3 +98,17 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     }
   });
 });
+
+// Handle messages from the content script (e.g. Inline Hover Search Bubble)
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === "openSearchTab" && message.url) {
+    chrome.tabs.create({ url: message.url }, () => {
+      if (chrome.runtime.lastError) {
+        sendResponse({ success: false, error: chrome.runtime.lastError.message });
+      } else {
+        sendResponse({ success: true });
+      }
+    });
+    return true; // Keep channel open for async callback
+  }
+});
