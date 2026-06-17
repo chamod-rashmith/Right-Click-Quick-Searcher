@@ -6,17 +6,59 @@ const DEFAULT_ENGINES = [
   { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
 ];
 
+const PRESET_ENGINES = [
+  { name: "GitHub", url: "https://github.com/search?q=%s" },
+  { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=%s" },
+  { name: "Reddit", url: "https://www.reddit.com/search/?q=%s" },
+  { name: "YouTube", url: "https://www.youtube.com/results?search_query=%s" },
+  { name: "Amazon", url: "https://www.amazon.com/s?k=%s" }
+];
+
 document.addEventListener("DOMContentLoaded", () => {
   const enginesList = document.getElementById("engines-list");
   const addForm = document.getElementById("add-engine-form");
   const engineNameInput = document.getElementById("engine-name");
   const engineUrlInput = document.getElementById("engine-url");
 
+  // Tab Elements
+  const tabButtons = document.querySelectorAll(".tab-btn");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+
+  // History UI Elements
+  const historyList = document.getElementById("history-list");
+  const historySearchInput = document.getElementById("history-search-input");
+  const btnClearHistory = document.getElementById("btn-clear-history");
+  const btnExportHistory = document.getElementById("btn-export-history");
+
   // Premium & Preferences UI Elements
   const appBadge = document.getElementById("app-badge");
   const premiumCard = document.getElementById("premium-card-body");
   const bubbleSwitchContainer = document.getElementById("bubble-switch-container");
   const bubbleToggle = document.getElementById("bubble-enabled-toggle");
+
+  let currentHistory = [];
+
+  // --- Tab Navigation ---
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetTab = btn.getAttribute("data-tab");
+      
+      tabButtons.forEach((b) => b.classList.remove("active"));
+      tabPanels.forEach((p) => p.classList.remove("active"));
+      
+      btn.classList.add("active");
+      const activePanel = document.getElementById(`panel-${targetTab}`);
+      if (activePanel) {
+        activePanel.classList.add("active");
+      }
+      
+      if (targetTab === "history") {
+        loadHistory();
+      } else if (targetTab === "engines") {
+        loadEngines();
+      }
+    });
+  });
 
   // Load and render engines
   function loadEngines() {
@@ -32,16 +74,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (engines.length === 0) {
       enginesList.innerHTML = `<div class="empty-state">No engines configured. Add one below!</div>`;
+      renderPresets([]);
       return;
     }
 
     engines.forEach((engine) => {
       const item = document.createElement("div");
       item.className = "engine-item animate-fade-in";
+      item.setAttribute("draggable", "true");
+      item.setAttribute("data-id", engine.id);
+
+      item.addEventListener("dragstart", handleDragStart);
+      item.addEventListener("dragend", handleDragEnd);
 
       // Build HTML structure
       const mainDiv = document.createElement("div");
       mainDiv.className = "engine-main";
+
+      // Drag Handle (⋮⋮ grid)
+      const dragHandle = document.createElement("div");
+      dragHandle.className = "drag-handle";
+      dragHandle.title = "Drag to reorder";
+      dragHandle.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="12" r="1.5"></circle>
+          <circle cx="9" cy="5" r="1.5"></circle>
+          <circle cx="9" cy="19" r="1.5"></circle>
+          <circle cx="15" cy="12" r="1.5"></circle>
+          <circle cx="15" cy="5" r="1.5"></circle>
+          <circle cx="15" cy="19" r="1.5"></circle>
+        </svg>
+      `;
+      mainDiv.appendChild(dragHandle);
 
       // Extract domain for favicon fetching
       let faviconUrl = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
@@ -119,6 +183,365 @@ document.addEventListener("DOMContentLoaded", () => {
       item.appendChild(actionsDiv);
       enginesList.appendChild(item);
     });
+
+    renderPresets(engines);
+  }
+
+  // --- HTML5 Drag & Drop Reordering ---
+  let dragSourceEl = null;
+
+  function handleDragStart(e) {
+    this.classList.add("dragging");
+    dragSourceEl = this;
+    e.dataTransfer.effectAllowed = "move";
+  }
+
+  function handleDragEnd() {
+    this.classList.remove("dragging");
+    saveNewOrder();
+  }
+
+  function saveNewOrder() {
+    const items = [...enginesList.querySelectorAll(".engine-item")];
+    const newOrderIds = items.map((item) => item.getAttribute("data-id"));
+
+    chrome.storage.sync.get("engines", (data) => {
+      const engines = data.engines || DEFAULT_ENGINES;
+      
+      const reorderedEngines = [];
+      newOrderIds.forEach((id) => {
+        const found = engines.find((e) => e.id === id);
+        if (found) {
+          reorderedEngines.push(found);
+        }
+      });
+      
+      engines.forEach((e) => {
+        if (!reorderedEngines.some((re) => re.id === e.id)) {
+          reorderedEngines.push(e);
+        }
+      });
+
+      chrome.storage.sync.set({ engines: reorderedEngines }, () => {
+        renderPresets(reorderedEngines);
+      });
+    });
+  }
+
+  function getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll(".engine-item:not(.dragging)")];
+
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+
+  enginesList.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    const draggingItem = document.querySelector(".engine-item.dragging");
+    if (!draggingItem) return;
+    
+    const afterElement = getDragAfterElement(enginesList, e.clientY);
+    if (afterElement == null) {
+      enginesList.appendChild(draggingItem);
+    } else {
+      enginesList.insertBefore(draggingItem, afterElement);
+    }
+  });
+
+  // --- Preset Library Catalog ---
+  function renderPresets(engines) {
+    const presetsGrid = document.getElementById("presets-grid");
+    if (!presetsGrid) return;
+    presetsGrid.innerHTML = "";
+
+    PRESET_ENGINES.forEach((preset) => {
+      const card = document.createElement("div");
+      card.className = "preset-card animate-fade-in";
+
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "preset-info";
+
+      // Favicon
+      let domain = "google.com";
+      try {
+        domain = new URL(preset.url).hostname;
+      } catch (e) {}
+      const logoImg = document.createElement("img");
+      logoImg.className = "preset-logo";
+      logoImg.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+      logoImg.alt = `${preset.name} logo`;
+      logoImg.onerror = () => {
+        logoImg.src = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
+      };
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "preset-name";
+      nameSpan.textContent = preset.name;
+
+      infoDiv.appendChild(logoImg);
+      infoDiv.appendChild(nameSpan);
+
+      // Check if already added (match by name or exact search URL)
+      const isAdded = engines.some(
+        (e) => e.name.toLowerCase() === preset.name.toLowerCase() || e.url === preset.url
+      );
+
+      const addBtn = document.createElement("button");
+      addBtn.className = "btn-add-preset";
+      if (isAdded) {
+        addBtn.classList.add("added");
+        addBtn.textContent = "Added";
+        addBtn.disabled = true;
+      } else {
+        addBtn.textContent = "+ Add";
+        addBtn.addEventListener("click", () => {
+          addPresetEngine(preset);
+        });
+      }
+
+      card.appendChild(infoDiv);
+      card.appendChild(addBtn);
+      presetsGrid.appendChild(card);
+    });
+  }
+
+  function addPresetEngine(preset) {
+    chrome.storage.sync.get("engines", (data) => {
+      const engines = data.engines || DEFAULT_ENGINES;
+      
+      const newEngine = {
+        id: "custom_" + preset.name.toLowerCase() + "_" + Date.now(),
+        name: preset.name,
+        url: preset.url,
+        enabled: true,
+        isDefault: false
+      };
+
+      const updated = [...engines, newEngine];
+      chrome.storage.sync.set({ engines: updated }, () => {
+        renderEngines(updated);
+      });
+    });
+  }
+
+  // --- Search History Dashboard ---
+  function loadHistory() {
+    chrome.storage.local.get({ history: [] }, (data) => {
+      currentHistory = data.history || [];
+      filterAndRenderHistory();
+    });
+  }
+
+  function filterAndRenderHistory() {
+    if (!historyList) return;
+    const filterText = (historySearchInput ? historySearchInput.value : "").trim().toLowerCase();
+    
+    const filtered = currentHistory.filter(
+      (item) =>
+        item.query.toLowerCase().includes(filterText) ||
+        item.engineName.toLowerCase().includes(filterText)
+    );
+
+    historyList.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const emptyMsg = currentHistory.length === 0 
+        ? "No search history yet. Start searching!" 
+        : "No matching history entries found.";
+      
+      historyList.innerHTML = `
+        <div class="empty-state animate-fade-in">
+          <span class="empty-state-icon">📖</span>
+          <span>${emptyMsg}</span>
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = "history-item animate-fade-in";
+
+      const mainDiv = document.createElement("div");
+      mainDiv.className = "history-main";
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "history-emoji";
+      emojiSpan.textContent = getEmojiForEngineName(item.engineName);
+
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "history-info";
+
+      const querySpan = document.createElement("span");
+      querySpan.className = "history-query";
+      querySpan.textContent = item.query;
+      querySpan.title = item.query;
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "history-meta";
+      metaSpan.textContent = `on ${item.engineName} • ${getRelativeTime(item.timestamp)}`;
+
+      infoDiv.appendChild(querySpan);
+      infoDiv.appendChild(metaSpan);
+      mainDiv.appendChild(emojiSpan);
+      mainDiv.appendChild(infoDiv);
+
+      const actionsDiv = document.createElement("div");
+      actionsDiv.className = "history-actions";
+
+      // Re-run search
+      const runBtn = document.createElement("a");
+      runBtn.className = "btn-history-action";
+      runBtn.href = item.url;
+      runBtn.target = "_blank";
+      runBtn.title = "Re-run search";
+      runBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      `;
+      runBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        chrome.runtime.sendMessage({ 
+          action: "openSearchTab", 
+          url: item.url,
+          query: item.query,
+          engineName: item.engineName
+        }, () => {
+          loadHistory(); // Reload to show new search entry in history
+        });
+      });
+
+      // Delete entry
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "btn-history-action btn-delete-history";
+      deleteBtn.title = "Delete this entry";
+      deleteBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      `;
+      deleteBtn.addEventListener("click", () => {
+        deleteHistoryItem(item.id);
+      });
+
+      actionsDiv.appendChild(runBtn);
+      actionsDiv.appendChild(deleteBtn);
+
+      div.appendChild(mainDiv);
+      div.appendChild(actionsDiv);
+      historyList.appendChild(div);
+    });
+  }
+
+  function deleteHistoryItem(id) {
+    chrome.storage.local.get({ history: [] }, (data) => {
+      const updated = (data.history || []).filter((item) => item.id !== id);
+      chrome.storage.local.set({ history: updated }, () => {
+        currentHistory = updated;
+        filterAndRenderHistory();
+      });
+    });
+  }
+
+  function clearHistoryLog() {
+    if (confirm("Are you sure you want to clear your search log?")) {
+      chrome.storage.local.set({ history: [] }, () => {
+        currentHistory = [];
+        filterAndRenderHistory();
+      });
+    }
+  }
+
+  function exportHistoryLog() {
+    if (currentHistory.length === 0) {
+      alert("No search history to export.");
+      return;
+    }
+
+    const csvHeaders = ["Date", "Search Query", "Search Engine", "URL"];
+    const csvRows = [csvHeaders.join(",")];
+
+    currentHistory.forEach((item) => {
+      // Format date nicely
+      const date = new Date(item.timestamp).toISOString().replace(/T/, " ").replace(/\..+/, "");
+      const escapedQuery = `"${item.query.replace(/"/g, '""')}"`;
+      const escapedEngine = `"${item.engineName.replace(/"/g, '""')}"`;
+      const escapedUrl = `"${item.url.replace(/"/g, '""')}"`;
+
+      csvRows.push([date, escapedQuery, escapedEngine, escapedUrl].join(","));
+    });
+
+    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `quick_search_history_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function getEmojiForEngineName(name) {
+    const lower = name.toLowerCase();
+    if (lower.includes("mathworks")) return "📊";
+    if (lower.includes("wikipedia")) return "📖";
+    if (lower.includes("mdn")) return "🌐";
+    if (lower.includes("stackoverflow") || lower.includes("stack overflow")) return "💬";
+    if (lower.includes("google")) return "🔍";
+    if (lower.includes("youtube")) return "🎥";
+    if (lower.includes("github")) return "💻";
+    if (lower.includes("reddit")) return "🤖";
+    if (lower.includes("amazon")) return "🛒";
+    if (lower.includes("bing")) return "🔎";
+    if (lower.includes("yahoo")) return "🟣";
+    return "🚀";
+  }
+
+  function getRelativeTime(timestamp) {
+    const now = Date.now();
+    const diff = now - timestamp;
+
+    const sec = 1000;
+    const min = 60 * sec;
+    const hr = 60 * min;
+    const day = 24 * hr;
+
+    if (diff < min) {
+      return "just now";
+    } else if (diff < hr) {
+      const mins = Math.floor(diff / min);
+      return `${mins}m ago`;
+    } else if (diff < day) {
+      const hrs = Math.floor(diff / hr);
+      return `${hrs}h ago`;
+    } else {
+      const days = Math.floor(diff / day);
+      if (days === 1) return "yesterday";
+      return `${days}d ago`;
+    }
+  }
+
+  // Register history event listeners
+  if (historySearchInput) {
+    historySearchInput.addEventListener("input", filterAndRenderHistory);
+  }
+  if (btnClearHistory) {
+    btnClearHistory.addEventListener("click", clearHistoryLog);
+  }
+  if (btnExportHistory) {
+    btnExportHistory.addEventListener("click", exportHistoryLog);
   }
 
   // Toggle engine status (enable/disable)
@@ -131,7 +554,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return engine;
       });
-      chrome.storage.sync.set({ engines: updated });
+      chrome.storage.sync.set({ engines: updated }, () => {
+        renderPresets(updated);
+      });
     });
   }
 

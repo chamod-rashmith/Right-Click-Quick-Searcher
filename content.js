@@ -34,34 +34,72 @@ function getEngineEmoji(engine) {
   return "🚀";
 }
 
+// Helper to check if the extension context is still valid (not reloaded/invalidated)
+function isContextValid() {
+  return typeof chrome !== "undefined" && chrome.runtime && !!chrome.runtime.id;
+}
+
+// Remove event listeners when extension context is invalidated
+function cleanupListeners() {
+  document.removeEventListener("mouseup", handleMouseUp);
+  document.removeEventListener("selectionchange", handleSelectionChange);
+  window.removeEventListener("scroll", handleScroll);
+}
+
 // Load configurations on initialization
 function loadSettingsAndInitialize() {
-  chrome.storage.sync.get(["premiumActive", "bubbleEnabled"], (data) => {
-    isPremium = !!data.premiumActive;
-    isBubbleEnabled = data.bubbleEnabled !== false;
-  });
+  if (!isContextValid()) return;
+  try {
+    chrome.storage.sync.get(["premiumActive", "bubbleEnabled"], (data) => {
+      if (chrome.runtime.lastError) return;
+      isPremium = !!data.premiumActive;
+      isBubbleEnabled = data.bubbleEnabled !== false;
+    });
+  } catch (e) {
+    cleanupListeners();
+  }
 }
 
 // Listen for settings modifications
-chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync") {
-    if (changes.premiumActive) {
-      isPremium = !!changes.premiumActive.newValue;
+try {
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (!isContextValid()) {
+      cleanupListeners();
+      return;
     }
-    if (changes.bubbleEnabled) {
-      isBubbleEnabled = changes.bubbleEnabled.newValue !== false;
+    if (areaName === "sync") {
+      if (changes.premiumActive) {
+        isPremium = !!changes.premiumActive.newValue;
+      }
+      if (changes.bubbleEnabled) {
+        isBubbleEnabled = changes.bubbleEnabled.newValue !== false;
+      }
     }
-  }
-});
+  });
+} catch (e) {
+  cleanupListeners();
+}
 
 // Setup event listeners
 document.addEventListener("mouseup", handleMouseUp);
 document.addEventListener("selectionchange", handleSelectionChange);
-window.addEventListener("scroll", hideBubble, { passive: true });
+window.addEventListener("scroll", handleScroll, { passive: true });
 
 let selectionTimeout = null;
 
+function handleScroll() {
+  if (!isContextValid()) {
+    cleanupListeners();
+    return;
+  }
+  hideBubble();
+}
+
 function handleSelectionChange() {
+  if (!isContextValid()) {
+    cleanupListeners();
+    return;
+  }
   // Clear any existing timeout
   if (selectionTimeout) clearTimeout(selectionTimeout);
   
@@ -75,6 +113,10 @@ function handleSelectionChange() {
 }
 
 function handleMouseUp(e) {
+  if (!isContextValid()) {
+    cleanupListeners();
+    return;
+  }
   // Gatekeep feature for Premium Users only
   if (!isPremium || !isBubbleEnabled) {
     return;
@@ -88,6 +130,10 @@ function handleMouseUp(e) {
   
   // Wait a millisecond tick so text selection registers fully
   setTimeout(() => {
+    if (!isContextValid()) {
+      cleanupListeners();
+      return;
+    }
     const selection = window.getSelection();
     const text = selection.toString().trim();
     
@@ -108,24 +154,34 @@ function handleMouseUp(e) {
     }
     
     // Query active search engines
-    chrome.storage.sync.get("engines", (data) => {
-      const DEFAULT_ENGINES = [
-        { id: "mathworks", name: "MathWorks", url: "https://www.mathworks.com/search/site_search.html?q=%s", enabled: true, isDefault: true },
-        { id: "wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=%s", enabled: true, isDefault: true },
-        { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/search?q=%s", enabled: true, isDefault: true },
-        { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/search?q=%s", enabled: true, isDefault: true },
-        { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
-      ];
-      
-      const activeEngines = (data.engines || DEFAULT_ENGINES).filter(engine => engine.enabled);
-      
-      if (activeEngines.length === 0) {
-        hideBubble();
-        return;
-      }
-      
-      renderBubbleUI(activeEngines, text, rect);
-    });
+    try {
+      chrome.storage.sync.get("engines", (data) => {
+        if (!isContextValid()) {
+          cleanupListeners();
+          return;
+        }
+        if (chrome.runtime.lastError) return;
+
+        const DEFAULT_ENGINES = [
+          { id: "mathworks", name: "MathWorks", url: "https://www.mathworks.com/search/site_search.html?q=%s", enabled: true, isDefault: true },
+          { id: "wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=%s", enabled: true, isDefault: true },
+          { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/search?q=%s", enabled: true, isDefault: true },
+          { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/search?q=%s", enabled: true, isDefault: true },
+          { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
+        ];
+        
+        const activeEngines = (data.engines || DEFAULT_ENGINES).filter(engine => engine.enabled);
+        
+        if (activeEngines.length === 0) {
+          hideBubble();
+          return;
+        }
+        
+        renderBubbleUI(activeEngines, text, rect);
+      });
+    } catch (err) {
+      cleanupListeners();
+    }
   }, 0);
 }
 
@@ -300,12 +356,31 @@ function renderBubbleUI(engines, text, rect) {
       e.preventDefault();
       e.stopPropagation();
       
+      if (!isContextValid()) {
+        cleanupListeners();
+        hideBubble();
+        return;
+      }
+      
       const encodedText = encodeURIComponent(text);
       const targetUrl = engine.url.replace("%s", encodedText);
       
-      chrome.runtime.sendMessage({ action: "openSearchTab", url: targetUrl }, () => {
+      try {
+        chrome.runtime.sendMessage({ 
+          action: "openSearchTab", 
+          url: targetUrl,
+          query: text,
+          engineName: engine.name
+        }, () => {
+          if (chrome.runtime.lastError) {
+            // Context might have been invalidated between click and callback
+          }
+          hideBubble();
+        });
+      } catch (err) {
+        cleanupListeners();
         hideBubble();
-      });
+      }
     });
     
     bubble.appendChild(btn);

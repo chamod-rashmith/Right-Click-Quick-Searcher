@@ -31,9 +31,9 @@ graph TD
 *Focus: Improving user efficiency and ease of customization.*
 
 ### 📋 Custom Ordering & Presets Library
-- **Drag & Drop Reordering**: Let users drag search engines in the settings popup to reorder how they appear in the right-click menu.
-- **Preset Library**: Add a "Recommended Engines" catalog where users can add engines (e.g., GitHub, DuckDuckGo, Reddit, YouTube, Amazon) with a single click instead of typing URLs manually.
-- **Search History Dashboard**: A local log of search terms with simple export and clear functions.
+- [x] **Drag & Drop Reordering**: Let users drag search engines in the settings popup to reorder how they appear in the right-click menu.
+- [x] **Preset Library**: Add a "Recommended Engines" catalog where users can add engines (e.g., GitHub, DuckDuckGo, Reddit, YouTube, Amazon) with a single click instead of typing URLs manually.
+- [x] **Search History Dashboard**: A local log of search terms with simple export and clear functions.
 
 ### 🎨 Visual & UX Improvements
 - **Theme Support**: Standard dark theme toggling for the popup to match system preferences.

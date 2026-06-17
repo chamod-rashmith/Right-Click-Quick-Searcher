@@ -35,6 +35,26 @@ function getEngineEmoji(engine) {
   return "🚀"; // Default fallback emoji
 }
 
+// Add an entry to the search history in local storage (capped at 500 items)
+function addToHistory(query, engineName, url) {
+  if (!query || !engineName || !url) return;
+  chrome.storage.local.get({ history: [] }, (data) => {
+    let history = data.history || [];
+    const newEntry = {
+      id: "hist_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+      query: query.trim(),
+      engineName: engineName,
+      url: url,
+      timestamp: Date.now()
+    };
+    history.unshift(newEntry);
+    if (history.length > 500) {
+      history = history.slice(0, 500);
+    }
+    chrome.storage.local.set({ history });
+  });
+}
+
 // Rebuild context menus from stored settings
 function initializeContextMenus() {
   chrome.contextMenus.removeAll(() => {
@@ -61,6 +81,7 @@ function initializeContextMenus() {
   });
 }
 
+// Setup listeners
 // Setup listeners
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.sync.get("engines", (data) => {
@@ -92,8 +113,13 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     const engines = data.engines || DEFAULT_ENGINES;
     const engine = engines.find((e) => e.id === engineId);
     if (engine && info.selectionText) {
-      const encodedText = encodeURIComponent(info.selectionText.trim());
+      const queryText = info.selectionText.trim();
+      const encodedText = encodeURIComponent(queryText);
       const targetUrl = engine.url.replace("%s", encodedText);
+      
+      // Save search to history
+      addToHistory(queryText, engine.name, targetUrl);
+      
       chrome.tabs.create({ url: targetUrl });
     }
   });
@@ -102,6 +128,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 // Handle messages from the content script (e.g. Inline Hover Search Bubble)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "openSearchTab" && message.url) {
+    // Save search to history if details are provided
+    if (message.query && message.engineName) {
+      addToHistory(message.query, message.engineName, message.url);
+    }
     chrome.tabs.create({ url: message.url }, () => {
       if (chrome.runtime.lastError) {
         sendResponse({ success: false, error: chrome.runtime.lastError.message });

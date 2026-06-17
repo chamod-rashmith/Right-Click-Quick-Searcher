@@ -22,88 +22,149 @@
       <span class="badge" id="app-badge">Lite V1.0</span>
     </header>
 
-    <main class="app-main">
-      <section class="engines-section">
-        <h2>Search Engines</h2>
-        <div id="engines-list" class="engines-list">
-          <!-- Dynamically populated -->
-        </div>
-      </section>
-
-      <section class="preferences-section">
-        <h2>Extension Options</h2>
-        <div class="preference-card">
-          <div class="preference-item">
-            <div class="preference-info">
-              <span class="preference-title">Inline Hover Search Bubble <span class="premium-badge-pill">Premium</span></span>
-              <p class="preference-desc">Display a floating search widget above highlighted text</p>
-            </div>
-            <label class="switch" id="bubble-switch-container">
-              <input type="checkbox" id="bubble-enabled-toggle" disabled>
-              <span class="slider"></span>
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <section class="premium-section" id="premium-activation-card">
-        <h2>💎 Premium Access</h2>
-        <div class="premium-card" id="premium-card-body">
-          <div class="premium-header">
-            <span class="premium-title">Unlock Premium Mode</span>
-            <p class="premium-description">Enter a license key to unlock the Inline Hover Search Bubble and future Pro features.</p>
-          </div>
-          <form id="premium-form" class="premium-form">
-            <div class="premium-input-group">
-              <input type="text" id="premium-code-input" placeholder="e.g. PRO-BUBBLE-2026" required autocomplete="off">
-              <button type="submit" class="btn-premium-activate" id="premium-btn">Activate</button>
-            </div>
-            <div class="premium-dev-helper">
-              <span>Try: <code>PRO-BUBBLE-2026</code> or <code>QUICK-SEARCH-PRO</code></span>
-            </div>
-            <div class="premium-message" id="premium-message"></div>
-          </form>
-        </div>
-      </section>
-
-      <section class="add-section">
-        <h2>Add Custom Engine</h2>
-        <form id="add-engine-form" class="add-form">
-          <div class="input-group">
-            <label for="engine-name">Name</label>
-            <input type="text" id="engine-name" placeholder="e.g. YouTube" required autocomplete="off">
-          </div>
-          <div class="input-group">
-            <label for="engine-url">Search URL</label>
-            <input type="url" id="engine-url" placeholder="e.g. https://www.youtube.com/results?search_query=%s" required autocomplete="off">
-            <span class="input-tip">Use <code>%s</code> where the highlighted text should be inserted.</span>
-          </div>
-          <button type="submit" class="btn-submit">
-            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Add Engine
-          </button>
-        </form>
-      </section>
-    </main>
-
-    <div class="support-container">
-      <a href="https://ko-fi.com/chamodrashmith" id="kofi-link" class="btn-kofi" target="_blank">
-        <svg class="kofi-icon" viewBox="0 0 504.36 504.36" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="252.18" cy="252.18" r="252.18" fill="#00b9fe" />
-          <path d="M380.19,276.5A196.26,196.26,0,0,1,352,277.78V185.62h19.2a38.37,38.37,0,0,1,32,15.36,45.65,45.65,0,0,1,10.24,29.44A42.87,42.87,0,0,1,380.19,276.5Zm79.37-64a83.86,83.86,0,0,0-37.13-57.61A98.23,98.23,0,0,0,366.11,137H84.49a16.37,16.37,0,0,0-14.08,15.36v3.84s-1.28,124.17,1.28,192a42.11,42.11,0,0,0,42.24,39.68s129.29,0,190.73-1.28h9c35.84-9,38.4-42.24,38.4-60.16C422.43,329,472.36,279.06,459.56,212.5Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M208.66,334.11c3.84,1.28,5.12,0,5.12,0s44.8-41,65.28-65.29c17.92-21.76,19.2-56.32-11.52-70.4s-56.32,15.36-56.32,15.36a50.44,50.44,0,0,0-70.41-7.68l-1.28,1.28c-15.36,16.64-10.24,44.8,1.28,60.16a771.87,771.87,0,0,0,65.29,64Z" fill="#ff5e5b" />
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="engines">
+        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span>Support me on Ko-fi</span>
-      </a>
-    </div>
+        Engines
+      </button>
+      <button class="tab-btn" data-tab="history">
+        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        History
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        Options
+      </button>
+    </nav>
 
-    <footer class="app-footer">
-      <p>Highlight text on any webpage, right-click, and select an engine to search instantly.</p>
-    </footer>
-  </div>
+    <main class="app-main">
+      <!-- Engines Tab Panel -->
+      <div class="tab-panel active" id="panel-engines">
+        <section class="engines-section">
+          <h2>Search Engines</h2>
+          <div id="engines-list" class="engines-list">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <section class="presets-section">
+          <h2>Recommended Engines</h2>
+          <div id="presets-grid" class="presets-grid">
+            <!-- Dynamically populated presets -->
+          </div>
+        </section>
+
+        <section class="add-section">
+          <h2>Add Custom Engine</h2>
+          <form id="add-engine-form" class="add-form">
+            <div class="input-group">
+              <label for="engine-name">Name</label>
+              <input type="text" id="engine-name" placeholder="e.g. YouTube" required autocomplete="off">
+            </div>
+            <div class="input-group">
+              <label for="engine-url">Search URL</label>
+              <input type="url" id="engine-url" placeholder="e.g. https://www.youtube.com/results?search_query=%s" required autocomplete="off">
+              <span class="input-tip">Use <code>%s</code> where the highlighted text should be inserted.</span>
+            </div>
+            <button type="submit" class="btn-submit">
+              <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Engine
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- History Tab Panel -->
+      <div class="tab-panel" id="panel-history">
+        <section class="history-section">
+          <div class="history-header">
+            <h2>Search Log</h2>
+            <div class="history-actions">
+              <button id="btn-export-history" class="btn-action-small" title="Export Search Log as CSV">
+                <svg class="action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export
+              </button>
+              <button id="btn-clear-history" class="btn-action-small danger" title="Clear All History">
+                <svg class="action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="history-search-container">
+            <input type="text" id="history-search-input" placeholder="Filter search terms..." autocomplete="off">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+
+          <div id="history-list" class="history-list">
+            <!-- Dynamically populated history -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Settings Tab Panel -->
+      <div class="tab-panel" id="panel-settings">
+        <section class="preferences-section">
+          <h2>Extension Options</h2>
+          <div class="preference-card">
+            <div class="preference-item">
+              <div class="preference-info">
+                <span class="preference-title">Inline Hover Search Bubble <span class="premium-badge-pill">Premium</span></span>
+                <p class="preference-desc">Display a floating search widget above highlighted text</p>
+              </div>
+              <label class="switch" id="bubble-switch-container">
+                <input type="checkbox" id="bubble-enabled-toggle" disabled>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="premium-section" id="premium-activation-card">
+          <h2>💎 Premium Access</h2>
+          <div class="premium-card" id="premium-card-body">
+            <!-- Dynamically populated in premium.js / popup.js -->
+          </div>
+        </section>
+
+        <div class="support-container">
+          <a href="https://ko-fi.com/chamodrashmith" id="kofi-link" class="btn-kofi" target="_blank">
+            <svg class="kofi-icon" viewBox="0 0 504.36 504.36" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="252.18" cy="252.18" r="252.18" fill="#00b9fe" />
+              <path d="M380.19,276.5A196.26,196.26,0,0,1,352,277.78V185.62h19.2a38.37,38.37,0,0,1,32,15.36,45.65,45.65,0,0,1,10.24,29.44A42.87,42.87,0,0,1,380.19,276.5Zm79.37-64a83.86,83.86,0,0,0-37.13-57.61A98.23,98.23,0,0,0,366.11,137H84.49a16.37,16.37,0,0,0-14.08,15.36v3.84s-1.28,124.17,1.28,192a42.11,42.11,0,0,0,42.24,39.68s129.29,0,190.73-1.28h9c35.84-9,38.4-42.24,38.4-60.16C422.43,329,472.36,279.06,459.56,212.5Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M208.66,334.11c3.84,1.28,5.12,0,5.12,0s44.8-41,65.28-65.29c17.92-21.76,19.2-56.32-11.52-70.4s-56.32,15.36-56.32,15.36a50.44,50.44,0,0,0-70.41-7.68l-1.28,1.28c-15.36,16.64-10.24,44.8,1.28,60.16a771.87,771.87,0,0,0,65.29,64Z" fill="#ff5e5b" />
+            </svg>
+            <span>Support me on Ko-fi</span>
+          </a>
+        </div>
+
+        <footer class="app-footer">
+          <p>Highlight text on any webpage, right-click, and select an engine to search instantly.</p>
+        </footer>
+      </div>
+    </main>
 
   <script src="premium.js"></script>
   <script src="popup.js"></script>
