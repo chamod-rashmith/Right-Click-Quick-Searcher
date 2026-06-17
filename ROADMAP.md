@@ -55,9 +55,9 @@ graph TD
 - Perform a search across multiple engines simultaneously.
 - Users can create "Search Groups" (e.g., a "Code Dev" group comprising StackOverflow & MDN). Clicking the group opens search results in separate tabs with one click.
 
-#### 3. 🫧 Inline Hover Search Bubble
-- A sleek, floating selection tooltip (popup widget) that appears directly above highlighted text (similar to Google Translate or Medium's highlight widget).
-- Click any search engine icon in the tooltip instantly without right-clicking.
+#### 3. [x] 🫧 Inline Hover Search Bubble
+- [x] A sleek, floating selection tooltip (popup widget) that appears directly above highlighted text (similar to Google Translate or Medium's highlight widget).
+- [x] Click any search engine icon in the tooltip instantly without right-clicking.
 
 #### 4. ⌨️ Custom Keyboard Shortcuts (Hotkeys)
 - Highlight text and press a custom combination (e.g., `Alt + G` for Google, `Alt + W` for Wikipedia) to search instantly.
