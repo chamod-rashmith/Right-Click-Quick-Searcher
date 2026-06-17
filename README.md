@@ -63,4 +63,6 @@ Follow these quick steps to load the extension in Developer Mode:
 
 ## 📄 License
 
-Proprietary & Confidential. All Rights Reserved. This project is private, not open-source, and unauthorized copying, distribution, or modification of these files is strictly prohibited.
+Proprietary & Confidential. Copyright (c) 2026 **Rashmith C. Pramuditha**. All Rights Reserved.
+
+This project is private, not open-source, and unauthorized copying, distribution, or modification of these files is strictly prohibited.
