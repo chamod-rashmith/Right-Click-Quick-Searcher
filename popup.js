@@ -173,6 +173,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Open Ko-fi link in a new tab
+  const kofiLink = document.getElementById("kofi-link");
+  if (kofiLink) {
+    kofiLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: "https://ko-fi.com/chamodrashmith" });
+    });
+  }
+
   // Initial load
   loadEngines();
 });

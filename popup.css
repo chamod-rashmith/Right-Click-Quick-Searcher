@@ -353,6 +353,48 @@ input:checked + .slider:before {
   line-height: 1.4;
 }
 
+/* Support Section */
+.support-container {
+  margin-top: 4px;
+}
+
+.btn-kofi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: #323842;
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+}
+
+.btn-kofi:hover {
+  background-color: #242a35;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-kofi:active {
+  transform: translateY(0);
+}
+
+.kofi-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 /* Animations */
 @keyframes fadeIn {
   from {

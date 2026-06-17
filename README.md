@@ -61,6 +61,14 @@ Follow these quick steps to load the extension in Developer Mode:
 
 ---
 
+## 💖 Support
+
+If you find this extension useful and want to support its active development, consider buying me a coffee:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/chamodrashmith)
+
+---
+
 ## 📄 License
 
 Proprietary & Confidential. Copyright (c) 2026 **Rashmith C. Pramuditha**. All Rights Reserved.
