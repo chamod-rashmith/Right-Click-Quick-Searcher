@@ -433,6 +433,15 @@ input:checked + .slider:before {
   box-shadow: var(--shadow-md);
 }
 
+.preference-card.danger-card {
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.preference-card.danger-card:hover {
+  border-color: var(--danger);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);
+}
+
 .preference-item {
   display: flex;
   justify-content: space-between;

@@ -1247,7 +1247,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function loadPreferencesSettings() {
-    chrome.storage.sync.get(["bubbleEnabled", "categoriesEnabled", "hotkeysEnabled"], (data) => {
+    chrome.storage.sync.get(["bubbleEnabled", "categoriesEnabled", "hotkeysEnabled", "groupsEnabled"], (data) => {
       getPremiumStatus().then((status) => {
         if (status.active) {
           bubbleToggle.checked = data.bubbleEnabled !== false;
@@ -1257,6 +1257,9 @@ document.addEventListener("DOMContentLoaded", () => {
           if (hotkeysToggle) {
             hotkeysToggle.checked = data.hotkeysEnabled !== false;
           }
+          if (groupsToggle) {
+            groupsToggle.checked = data.groupsEnabled !== false;
+          }
         } else {
           bubbleToggle.checked = false;
           if (categoriesToggle) {
@@ -1264,6 +1267,9 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           if (hotkeysToggle) {
             hotkeysToggle.checked = false;
+          }
+          if (groupsToggle) {
+            groupsToggle.checked = false;
           }
         }
       });
@@ -1579,6 +1585,31 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  // --- Reset to Default ---
+  const btnResetDefaults = document.getElementById("btn-reset-defaults");
+  if (btnResetDefaults) {
+    btnResetDefaults.addEventListener("click", () => {
+      if (confirm("Are you sure you want to reset all configurations, custom engines, search groups, and hotkeys to default? (Activated Premium status will be kept)")) {
+        chrome.storage.sync.remove([
+          "engines",
+          "hotkeys",
+          "groups",
+          "bubbleEnabled",
+          "categoriesEnabled",
+          "hotkeysEnabled",
+          "groupsEnabled"
+        ], () => {
+          loadEngines();
+          loadPreferencesSettings();
+          loadHotkeys();
+          loadGroups();
+          checkAndRenderPremiumStatus();
+          alert("All settings have been successfully reset to default!");
+        });
+      }
+    });
+  }
 
   // Initial load
   loadEngines();
