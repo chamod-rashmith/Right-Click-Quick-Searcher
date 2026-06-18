@@ -30,6 +30,15 @@
         </svg>
         Engines
       </button>
+      <button class="tab-btn" data-tab="groups">
+        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        Groups <span class="premium-badge-pill">Pro</span>
+      </button>
       <button class="tab-btn" data-tab="history">
         <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -88,6 +97,50 @@
             </button>
           </form>
         </section>
+      </div>
+
+      <!-- Groups Tab Panel -->
+      <div class="tab-panel" id="panel-groups">
+        <!-- Locked State for Lite Users -->
+        <div id="groups-locked-state" class="groups-premium-locked animate-fade-in" style="display: none;">
+          <span class="locked-icon">💎</span>
+          <h3>Unlock Multi-Search Groups</h3>
+          <p>Create custom Search Groups to search across multiple engines simultaneously in separate tabs with a single click!</p>
+          <button id="btn-unlock-groups-action" class="btn-unlock-groups">Unlock Premium</button>
+        </div>
+
+        <!-- Active State for Premium Users -->
+        <div id="groups-active-state" style="display: none; flex-direction: column; gap: 16px;">
+          <section class="groups-section">
+            <h2>Your Search Groups</h2>
+            <div id="groups-list" class="groups-list">
+              <!-- Dynamically populated groups -->
+            </div>
+          </section>
+
+          <section class="create-group-section">
+            <h2>Create Search Group</h2>
+            <form id="create-group-form" class="add-form">
+              <div class="input-group">
+                <label for="group-name">Group Name</label>
+                <input type="text" id="group-name" placeholder="e.g. Code Dev" required autocomplete="off">
+              </div>
+              <div class="input-group">
+                <label>Select Search Engines</label>
+                <div id="group-engines-checkboxes" class="group-engines-checkboxes">
+                  <!-- Dynamically populated checklist -->
+                </div>
+              </div>
+              <button type="submit" class="btn-submit">
+                <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Create Group
+              </button>
+            </form>
+          </section>
+        </div>
       </div>
 
       <!-- History Tab Panel -->
@@ -152,6 +205,18 @@
               </div>
               <label class="switch" id="categories-switch-container">
                 <input type="checkbox" id="categories-enabled-toggle" disabled>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="preference-card">
+            <div class="preference-item">
+              <div class="preference-info">
+                <span class="preference-title">Multi-Search Groups <span class="premium-badge-pill">Premium</span></span>
+                <p class="preference-desc">Display search groups in the right-click menu</p>
+              </div>
+              <label class="switch" id="groups-switch-container">
+                <input type="checkbox" id="groups-enabled-toggle" disabled>
                 <span class="slider"></span>
               </label>
             </div>

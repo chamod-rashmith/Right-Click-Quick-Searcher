@@ -61,11 +61,42 @@ function initializeContextMenus() {
     if (chrome.runtime.lastError) {
       console.warn("Error clearing context menus:", chrome.runtime.lastError.message);
     }
-    chrome.storage.sync.get(["engines", "premiumActive", "categoriesEnabled"], (data) => {
+    chrome.storage.sync.get(["engines", "premiumActive", "categoriesEnabled", "groups", "groupsEnabled"], (data) => {
       const engines = data.engines || DEFAULT_ENGINES;
       const isPremium = !!data.premiumActive;
       const categoriesEnabled = data.categoriesEnabled !== false;
+      const groupsEnabled = data.groupsEnabled !== false;
+      const groups = data.groups || [];
       const createdCategories = new Set();
+
+      // Create Groups Context Menus
+      if (isPremium && groupsEnabled && groups.length > 0) {
+        const enabledGroups = groups.filter(g => g.enabled);
+        if (enabledGroups.length > 0) {
+          chrome.contextMenus.create({
+            id: "parent_groups",
+            title: "⚡ Search Groups",
+            contexts: ["selection"]
+          }, () => {
+            if (chrome.runtime.lastError) {
+              console.warn("Error creating parent menu item for Search Groups:", chrome.runtime.lastError.message);
+            }
+          });
+
+          enabledGroups.forEach((group) => {
+            chrome.contextMenus.create({
+              id: "group_" + group.id,
+              parentId: "parent_groups",
+              title: `🚀 ${group.name}`,
+              contexts: ["selection"]
+            }, () => {
+              if (chrome.runtime.lastError) {
+                console.warn(`Error creating nested menu item for group ${group.name}:`, chrome.runtime.lastError.message);
+              }
+            });
+          });
+        }
+      }
 
       engines.forEach((engine) => {
         if (engine.enabled) {
@@ -137,17 +168,50 @@ chrome.runtime.onStartup.addListener(() => {
 
 // Watch for modifications in user settings to dynamically update menus
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && (changes.engines || changes.premiumActive || changes.categoriesEnabled)) {
+  if (areaName === "sync" && (
+    changes.engines || 
+    changes.premiumActive || 
+    changes.categoriesEnabled ||
+    changes.groups ||
+    changes.groupsEnabled
+  )) {
     initializeContextMenus();
   }
 });
 
 // Handle clicking of menu item
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  const engineId = info.menuItemId;
+  const menuItemId = info.menuItemId;
+  
+  if (typeof menuItemId === "string" && menuItemId.startsWith("group_")) {
+    const groupId = menuItemId.substring(6);
+    chrome.storage.sync.get(["groups", "engines"], (data) => {
+      const groups = data.groups || [];
+      const engines = data.engines || DEFAULT_ENGINES;
+      const group = groups.find(g => g.id === groupId);
+      if (group && info.selectionText) {
+        const queryText = info.selectionText.trim();
+        const encodedText = encodeURIComponent(queryText);
+        
+        group.engines.forEach((engineId) => {
+          const engine = engines.find(e => e.id === engineId);
+          if (engine) {
+            const targetUrl = engine.url.replace("%s", encodedText);
+            
+            // Save search to history
+            addToHistory(queryText, engine.name, targetUrl);
+            
+            chrome.tabs.create({ url: targetUrl });
+          }
+        });
+      }
+    });
+    return;
+  }
+
   chrome.storage.sync.get("engines", (data) => {
     const engines = data.engines || DEFAULT_ENGINES;
-    const engine = engines.find((e) => e.id === engineId);
+    const engine = engines.find((e) => e.id === menuItemId);
     if (engine && info.selectionText) {
       const queryText = info.selectionText.trim();
       const encodedText = encodeURIComponent(queryText);

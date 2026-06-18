@@ -41,6 +41,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const categoriesToggle = document.getElementById("categories-enabled-toggle");
   const hotkeysSwitchContainer = document.getElementById("hotkeys-switch-container");
   const hotkeysToggle = document.getElementById("hotkeys-enabled-toggle");
+  
+  // Groups UI Elements
+  const groupsList = document.getElementById("groups-list");
+  const createGroupForm = document.getElementById("create-group-form");
+  const groupNameInput = document.getElementById("group-name");
+  const groupEnginesCheckboxes = document.getElementById("group-engines-checkboxes");
+  const groupsLockedState = document.getElementById("groups-locked-state");
+  const groupsActiveState = document.getElementById("groups-active-state");
+  const btnUnlockGroupsAction = document.getElementById("btn-unlock-groups-action");
+
+  // Groups Option elements
+  const groupsSwitchContainer = document.getElementById("groups-switch-container");
+  const groupsToggle = document.getElementById("groups-enabled-toggle");
 
   let currentHistory = [];
 
@@ -62,6 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
         loadHistory();
       } else if (targetTab === "engines") {
         loadEngines();
+      } else if (targetTab === "groups") {
+        loadGroups();
       } else if (targetTab === "settings") {
         loadPreferencesSettings();
         loadHotkeys();
@@ -845,6 +860,15 @@ document.addEventListener("DOMContentLoaded", () => {
           hotkeysSwitchContainer.style.cursor = "pointer";
         }
 
+        // Configure Groups Toggle
+        if (groupsToggle) {
+          groupsToggle.removeAttribute("disabled");
+        }
+        if (groupsSwitchContainer) {
+          groupsSwitchContainer.removeAttribute("title");
+          groupsSwitchContainer.style.cursor = "pointer";
+        }
+
         // Configure Category Add Input
         if (engineCategoryInput) {
           engineCategoryInput.removeAttribute("disabled");
@@ -854,6 +878,10 @@ document.addEventListener("DOMContentLoaded", () => {
           categoryInputGroup.removeAttribute("title");
           categoryInputGroup.style.cursor = "default";
         }
+
+        // Configure Groups Tab View
+        if (groupsLockedState) groupsLockedState.style.display = "none";
+        if (groupsActiveState) groupsActiveState.style.display = "flex";
         
         // Render Premium Card in active state
         renderPremiumActiveCard(status.code);
@@ -888,6 +916,16 @@ document.addEventListener("DOMContentLoaded", () => {
           hotkeysSwitchContainer.style.cursor = "not-allowed";
         }
 
+        // Disable Groups Toggle
+        if (groupsToggle) {
+          groupsToggle.setAttribute("disabled", "true");
+          groupsToggle.checked = false;
+        }
+        if (groupsSwitchContainer) {
+          groupsSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
+          groupsSwitchContainer.style.cursor = "not-allowed";
+        }
+
         // Disable Category Add Input
         if (engineCategoryInput) {
           engineCategoryInput.setAttribute("disabled", "true");
@@ -898,17 +936,23 @@ document.addEventListener("DOMContentLoaded", () => {
           categoryInputGroup.setAttribute("title", "Activate Premium to group search engines");
           categoryInputGroup.style.cursor = "not-allowed";
         }
+
+        // Configure Groups Tab View
+        if (groupsLockedState) groupsLockedState.style.display = "flex";
+        if (groupsActiveState) groupsActiveState.style.display = "none";
         
         // Render Premium Form
         renderPremiumFormCard();
       }
 
-      // Also reload engines list to reflect the updated premium lock status
-      chrome.storage.sync.get(["engines", "hotkeys"], (data) => {
+      // Also reload engines, hotkeys, and groups to reflect the updated premium lock status
+      chrome.storage.sync.get(["engines", "hotkeys", "groups"], (data) => {
         const engines = data.engines || DEFAULT_ENGINES;
         const hotkeys = data.hotkeys || {};
+        const groups = data.groups || [];
         renderEngines(engines, status.active);
         renderHotkeys(engines, hotkeys, status.active);
+        renderGroups(groups, engines, status.active);
       });
     });
   }
@@ -934,7 +978,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     document.getElementById("deactivate-btn").addEventListener("click", () => {
       setPremiumStatus(false).then(() => {
-        chrome.storage.sync.set({ bubbleEnabled: false, categoriesEnabled: false, hotkeysEnabled: false }, () => {
+        chrome.storage.sync.set({ bubbleEnabled: false, categoriesEnabled: false, hotkeysEnabled: false, groupsEnabled: false }, () => {
           checkAndRenderPremiumStatus();
         });
       });
@@ -979,10 +1023,11 @@ document.addEventListener("DOMContentLoaded", () => {
       
       setTimeout(() => {
         setPremiumStatus(true, code).then(() => {
-          chrome.storage.sync.set({ bubbleEnabled: true, categoriesEnabled: true, hotkeysEnabled: true }, () => {
+          chrome.storage.sync.set({ bubbleEnabled: true, categoriesEnabled: true, hotkeysEnabled: true, groupsEnabled: true }, () => {
             bubbleToggle.checked = true;
             if (categoriesToggle) categoriesToggle.checked = true;
             if (hotkeysToggle) hotkeysToggle.checked = true;
+            if (groupsToggle) groupsToggle.checked = true;
             checkAndRenderPremiumStatus();
           });
         });
@@ -1251,6 +1296,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (groupsSwitchContainer) {
+    groupsSwitchContainer.addEventListener("click", (e) => {
+      if (groupsToggle && groupsToggle.disabled) {
+        e.preventDefault();
+        triggerPremiumGuidance();
+      }
+    });
+  }
+
   bubbleToggle.addEventListener("change", () => {
     chrome.storage.sync.set({ bubbleEnabled: bubbleToggle.checked });
   });
@@ -1267,6 +1321,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (groupsToggle) {
+    groupsToggle.addEventListener("change", () => {
+      chrome.storage.sync.set({ groupsEnabled: groupsToggle.checked });
+    });
+  }
+
   // Handle Hotkey Card click for lock guidance
   const hotkeysCard = document.getElementById("hotkeys-card");
   if (hotkeysCard) {
@@ -1280,11 +1340,242 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Handle Unlock Groups Promo Button click
+  if (btnUnlockGroupsAction) {
+    btnUnlockGroupsAction.addEventListener("click", (e) => {
+      e.preventDefault();
+      // Navigate to Options Tab
+      const settingsTabBtn = document.querySelector('.tab-btn[data-tab="settings"]');
+      if (settingsTabBtn) {
+        settingsTabBtn.click();
+      }
+      triggerPremiumGuidance();
+    });
+  }
+
+  // Create Group Form Submission
+  if (createGroupForm) {
+    createGroupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = groupNameInput.value.trim();
+      const checkboxes = groupEnginesCheckboxes.querySelectorAll(".group-engine-checkbox-input:checked");
+      
+      if (checkboxes.length === 0) {
+        alert("Please select at least one search engine for this group.");
+        return;
+      }
+      
+      const selectedEngineIds = Array.from(checkboxes).map(cb => cb.value);
+      
+      chrome.storage.sync.get("groups", (data) => {
+        const groups = data.groups || [];
+        const newGroup = {
+          id: "group_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+          name: name,
+          engines: selectedEngineIds,
+          enabled: true
+        };
+        
+        const updated = [...groups, newGroup];
+        chrome.storage.sync.set({ groups: updated }, () => {
+          loadGroups();
+          createGroupForm.reset();
+        });
+      });
+    });
+  }
+
+  // --- Search Groups Functions ---
+  function loadGroups() {
+    chrome.storage.sync.get(["groups", "engines"], (data) => {
+      const groups = data.groups || [];
+      const engines = data.engines || DEFAULT_ENGINES;
+      getPremiumStatus().then((status) => {
+        renderGroups(groups, engines, status.active);
+      });
+    });
+  }
+
+  function renderGroups(groups, engines, isPremiumActive) {
+    if (!groupsList || !groupEnginesCheckboxes) return;
+    
+    groupsList.innerHTML = "";
+    groupEnginesCheckboxes.innerHTML = "";
+    
+    if (!isPremiumActive) {
+      return; // Handled by locked vs active view toggles in checkAndRenderPremiumStatus
+    }
+    
+    // 1. Render Group List
+    if (groups.length === 0) {
+      groupsList.innerHTML = `
+        <div class="empty-state animate-fade-in">
+          <span class="empty-state-icon">⚡</span>
+          <span>No search groups configured. Create one below!</span>
+        </div>
+      `;
+    } else {
+      groups.forEach((group) => {
+        const item = document.createElement("div");
+        item.className = "group-item animate-fade-in";
+        
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "group-main";
+        
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "group-name";
+        nameSpan.textContent = group.name;
+        mainDiv.appendChild(nameSpan);
+        
+        const enginesDiv = document.createElement("div");
+        enginesDiv.className = "group-engines-list";
+        
+        group.engines.forEach((engineId) => {
+          const engine = engines.find(e => e.id === engineId);
+          if (engine) {
+            const badge = document.createElement("span");
+            badge.className = "group-engine-badge";
+            
+            let faviconUrl = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
+            try {
+              const parsedUrl = new URL(engine.url);
+              faviconUrl = `https://www.google.com/s2/favicons?domain=${parsedUrl.hostname}&sz=32`;
+            } catch (e) {}
+            
+            const logoImg = document.createElement("img");
+            logoImg.src = faviconUrl;
+            logoImg.onerror = () => {
+              logoImg.src = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
+            };
+            
+            const nameNode = document.createTextNode(engine.name);
+            badge.appendChild(logoImg);
+            badge.appendChild(nameNode);
+            enginesDiv.appendChild(badge);
+          }
+        });
+        
+        mainDiv.appendChild(enginesDiv);
+        item.appendChild(mainDiv);
+        
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "group-actions";
+        
+        // Toggle Switch
+        const labelSwitch = document.createElement("label");
+        labelSwitch.className = "switch";
+        
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = group.enabled;
+        checkbox.addEventListener("change", () => {
+          toggleGroup(group.id, checkbox.checked);
+        });
+        
+        const slider = document.createElement("span");
+        slider.className = "slider";
+        
+        labelSwitch.appendChild(checkbox);
+        labelSwitch.appendChild(slider);
+        actionsDiv.appendChild(labelSwitch);
+        
+        // Delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "btn-delete";
+        deleteBtn.title = "Delete this group";
+        deleteBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        `;
+        deleteBtn.addEventListener("click", () => {
+          deleteGroup(group.id);
+        });
+        actionsDiv.appendChild(deleteBtn);
+        
+        item.appendChild(actionsDiv);
+        groupsList.appendChild(item);
+      });
+    }
+    
+    // 2. Render Engines Checklist in creation form
+    const enabledEngines = engines.filter(e => e.enabled);
+    if (enabledEngines.length === 0) {
+      groupEnginesCheckboxes.innerHTML = `<div class="empty-state" style="padding: 10px;">Enable search engines in the Engines tab first!</div>`;
+    } else {
+      enabledEngines.forEach((engine) => {
+        const itemLabel = document.createElement("label");
+        itemLabel.className = "group-engine-checkbox-item";
+        
+        const leftDiv = document.createElement("div");
+        leftDiv.className = "group-engine-checkbox-left";
+        
+        let faviconUrl = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
+        try {
+          const parsedUrl = new URL(engine.url);
+          faviconUrl = `https://www.google.com/s2/favicons?domain=${parsedUrl.hostname}&sz=32`;
+        } catch (e) {}
+        
+        const logoImg = document.createElement("img");
+        logoImg.className = "group-engine-checkbox-logo";
+        logoImg.src = faviconUrl;
+        logoImg.onerror = () => {
+          logoImg.src = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
+        };
+        
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "group-engine-checkbox-name";
+        nameSpan.textContent = engine.name;
+        
+        leftDiv.appendChild(logoImg);
+        leftDiv.appendChild(nameSpan);
+        
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "group-engine-checkbox-input";
+        checkbox.value = engine.id;
+        
+        itemLabel.appendChild(leftDiv);
+        itemLabel.appendChild(checkbox);
+        groupEnginesCheckboxes.appendChild(itemLabel);
+      });
+    }
+  }
+
+  function toggleGroup(id, isEnabled) {
+    chrome.storage.sync.get("groups", (data) => {
+      const groups = data.groups || [];
+      const updated = groups.map((g) => {
+        if (g.id === id) {
+          return { ...g, enabled: isEnabled };
+        }
+        return g;
+      });
+      chrome.storage.sync.set({ groups: updated }, () => {
+        loadGroups();
+      });
+    });
+  }
+
+  function deleteGroup(id) {
+    if (confirm("Are you sure you want to delete this group?")) {
+      chrome.storage.sync.get("groups", (data) => {
+        const groups = data.groups || [];
+        const updated = groups.filter((g) => g.id !== id);
+        chrome.storage.sync.set({ groups: updated }, () => {
+          loadGroups();
+        });
+      });
+    }
+  }
+
   // Listen for storage changes to keep UI synchronized
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "sync") {
-      if (changes.engines || changes.hotkeys || changes.premiumActive) {
+      if (changes.engines || changes.hotkeys || changes.premiumActive || changes.groups || changes.groupsEnabled) {
         loadHotkeys();
+        loadGroups();
       }
     }
   });
@@ -1294,4 +1585,5 @@ document.addEventListener("DOMContentLoaded", () => {
   checkAndRenderPremiumStatus();
   loadPreferencesSettings();
   loadHotkeys();
+  loadGroups();
 });

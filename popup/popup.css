@@ -32,7 +32,7 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-app);
   color: var(--text-main);
-  width: 380px;
+  width: 410px;
   padding: 16px;
   font-size: 14px;
   line-height: 1.5;
@@ -711,10 +711,10 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   background: none;
   border: none;
-  padding: 8px 12px;
+  padding: 8px 6px;
   border-radius: var(--radius-md);
   font-family: var(--font-family);
   font-size: 12px;
@@ -1353,7 +1353,242 @@ input:checked + .slider:before {
   cursor: not-allowed;
 }
 
-.hotkeys-container.disabled .btn-clear-hotkey {
-  pointer-events: none;
 }
+
+/* --- Multi-Search Groups Styles --- */
+
+/* Groups Premium Locked State */
+.groups-premium-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #ffffff 0%, #fef3c7 100%);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.groups-premium-locked::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(to right, #f59e0b, #ec4899);
+}
+
+.groups-premium-locked .locked-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.groups-premium-locked h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.groups-premium-locked p {
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.btn-unlock-groups {
+  font-family: var(--font-family);
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+}
+
+.btn-unlock-groups:hover {
+  box-shadow: 0 6px 12px rgba(245, 158, 11, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-unlock-groups:active {
+  transform: scale(0.98);
+}
+
+/* Groups List & Items */
+.groups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.groups-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.groups-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.groups-list::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 10px;
+}
+
+.group-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg-card);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.group-item:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.group-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+  overflow: hidden;
+  margin-right: 8px;
+}
+
+.group-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-engines-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.group-engine-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+
+.group-engine-badge img {
+  width: 10px;
+  height: 10px;
+  object-fit: contain;
+}
+
+.group-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Engine Checkboxes in Create Group Form */
+.group-engines-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  background-color: var(--bg-app);
+  box-sizing: border-box;
+}
+
+.group-engines-checkboxes::-webkit-scrollbar {
+  width: 6px;
+}
+
+.group-engines-checkboxes::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.group-engines-checkboxes::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 10px;
+}
+
+.group-engine-checkbox-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.group-engine-checkbox-item:hover {
+  border-color: var(--primary);
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+.group-engine-checkbox-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.group-engine-checkbox-logo {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.group-engine-checkbox-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-engine-checkbox-input {
+  cursor: pointer;
+  margin: 0;
+}
+
 
