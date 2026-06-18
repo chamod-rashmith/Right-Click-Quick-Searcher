@@ -61,6 +61,17 @@ Follow these quick steps to load the extension in Developer Mode:
 
 ---
 
+## 📂 Directory Structure
+
+The project has been organized into modular folders to keep the code neat, maintainable, and scalable:
+
+- `background/` - Contains the extension's background service worker (`background.js`).
+- `content/` - Contains the content script (`content.js`) that handles the inline hover search bubble.
+- `popup/` - Contains the extension popup UI pages and styles (`popup.html`, `popup.css`, `popup.js`, and `premium.js`).
+- `manifest.json` - Configuration and metadata of the extension at the root.
+
+---
+
 ## 💖 Support
 
 If you find this extension useful and want to support its active development, consider buying me a coffee:
