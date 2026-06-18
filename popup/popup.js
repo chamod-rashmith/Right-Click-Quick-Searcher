@@ -824,7 +824,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (kofiLink) {
     kofiLink.addEventListener("click", (e) => {
       e.preventDefault();
-      chrome.tabs.create({ url: "https://ko-fi.com/chamodrashmith" });
+      chrome.tabs.create({ url: "https://ko-fi.com/s/b5dc092d86" });
     });
   }
 
