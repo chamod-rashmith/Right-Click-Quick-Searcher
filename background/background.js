@@ -61,20 +61,56 @@ function initializeContextMenus() {
     if (chrome.runtime.lastError) {
       console.warn("Error clearing context menus:", chrome.runtime.lastError.message);
     }
-    chrome.storage.sync.get("engines", (data) => {
+    chrome.storage.sync.get(["engines", "premiumActive", "categoriesEnabled"], (data) => {
       const engines = data.engines || DEFAULT_ENGINES;
+      const isPremium = !!data.premiumActive;
+      const categoriesEnabled = data.categoriesEnabled !== false;
+      const createdCategories = new Set();
+
       engines.forEach((engine) => {
         if (engine.enabled) {
           const emoji = getEngineEmoji(engine);
-          chrome.contextMenus.create({
-            id: engine.id,
-            title: `${emoji} Search ${engine.name} for "%s"`,
-            contexts: ["selection"]
-          }, () => {
-            if (chrome.runtime.lastError) {
-              console.warn(`Error creating menu item for ${engine.name}:`, chrome.runtime.lastError.message);
+          const category = (isPremium && categoriesEnabled && engine.category) ? engine.category.trim() : "";
+
+          if (category) {
+            // Generate a unique ID for the category sub-menu parent item
+            const parentId = "cat_" + category.toLowerCase().replace(/[^a-z0-9]/g, "_");
+            if (!createdCategories.has(parentId)) {
+              chrome.contextMenus.create({
+                id: parentId,
+                title: category,
+                contexts: ["selection"]
+              }, () => {
+                if (chrome.runtime.lastError) {
+                  console.warn(`Error creating parent menu item for category ${category}:`, chrome.runtime.lastError.message);
+                }
+              });
+              createdCategories.add(parentId);
             }
-          });
+
+            // Create child item under parent category menu
+            chrome.contextMenus.create({
+              id: engine.id,
+              parentId: parentId,
+              title: `${emoji} ${engine.name}`,
+              contexts: ["selection"]
+            }, () => {
+              if (chrome.runtime.lastError) {
+                console.warn(`Error creating nested menu item for ${engine.name}:`, chrome.runtime.lastError.message);
+              }
+            });
+          } else {
+            // Create flat item in main root menu
+            chrome.contextMenus.create({
+              id: engine.id,
+              title: `${emoji} Search ${engine.name} for "%s"`,
+              contexts: ["selection"]
+            }, () => {
+              if (chrome.runtime.lastError) {
+                console.warn(`Error creating flat menu item for ${engine.name}:`, chrome.runtime.lastError.message);
+              }
+            });
+          }
         }
       });
     });
@@ -101,7 +137,7 @@ chrome.runtime.onStartup.addListener(() => {
 
 // Watch for modifications in user settings to dynamically update menus
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && changes.engines) {
+  if (areaName === "sync" && (changes.engines || changes.premiumActive || changes.categoriesEnabled)) {
     initializeContextMenus();
   }
 });

@@ -46,7 +46,7 @@ graph TD
 
 ### 🛠️ Key Premium Features
 
-#### 1. 📂 Custom Sub-Menus & Nested Groups
+#### 1. [x] 📂 Custom Sub-Menus & Nested Groups
 - Group search engines into custom categories (e.g., "Documentation", "Dev Tools", "Entertainment").
 - In the right-click menu, these show up as sub-menus, keeping the main context menu clean.
 - *Example*: Right-click ➔ `Search Docs...` ➔ `MDN`, `StackOverflow`, `W3Schools`.

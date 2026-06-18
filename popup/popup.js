@@ -19,6 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const addForm = document.getElementById("add-engine-form");
   const engineNameInput = document.getElementById("engine-name");
   const engineUrlInput = document.getElementById("engine-url");
+  const engineCategoryInput = document.getElementById("engine-category");
+  const categoryInputGroup = document.getElementById("category-input-group");
 
   // Tab Elements
   const tabButtons = document.querySelectorAll(".tab-btn");
@@ -35,6 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const premiumCard = document.getElementById("premium-card-body");
   const bubbleSwitchContainer = document.getElementById("bubble-switch-container");
   const bubbleToggle = document.getElementById("bubble-enabled-toggle");
+  const categoriesSwitchContainer = document.getElementById("categories-switch-container");
+  const categoriesToggle = document.getElementById("categories-enabled-toggle");
 
   let currentHistory = [];
 
@@ -60,16 +64,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Helper to guide users to the premium card
+  function triggerPremiumGuidance() {
+    const activationCard = document.getElementById("premium-activation-card");
+    if (activationCard) {
+      activationCard.scrollIntoView({ behavior: "smooth" });
+    }
+    
+    const cardBody = document.getElementById("premium-card-body").parentElement;
+    if (cardBody) {
+      cardBody.classList.add("glow-highlight");
+      setTimeout(() => {
+        cardBody.classList.remove("glow-highlight");
+      }, 3000);
+    }
+    
+    setTimeout(() => {
+      const codeInput = document.getElementById("premium-code-input");
+      if (codeInput) codeInput.focus();
+    }, 500);
+  }
+
+  // Update a single engine's category
+  function updateEngineCategory(id, categoryName) {
+    chrome.storage.sync.get("engines", (data) => {
+      const engines = data.engines || DEFAULT_ENGINES;
+      const updated = engines.map((engine) => {
+        if (engine.id === id) {
+          return { ...engine, category: categoryName };
+        }
+        return engine;
+      });
+      chrome.storage.sync.set({ engines: updated }, () => {
+        getPremiumStatus().then((status) => {
+          renderEngines(updated, status.active);
+        });
+      });
+    });
+  }
+
   // Load and render engines
   function loadEngines() {
     chrome.storage.sync.get("engines", (data) => {
       const engines = data.engines || DEFAULT_ENGINES;
-      renderEngines(engines);
+      getPremiumStatus().then((status) => {
+        renderEngines(engines, status.active);
+      });
     });
   }
 
   // Render the list of engines in the UI
-  function renderEngines(engines) {
+  function renderEngines(engines, isPremiumActive) {
+    if (isPremiumActive === undefined) {
+      getPremiumStatus().then((status) => {
+        renderEngines(engines, status.active);
+      });
+      return;
+    }
+
     enginesList.innerHTML = "";
 
     if (engines.length === 0) {
@@ -137,6 +189,134 @@ document.addEventListener("DOMContentLoaded", () => {
 
       infoDiv.appendChild(nameSpan);
       infoDiv.appendChild(urlSpan);
+
+      // --- Category Selector & Setup ---
+      const categoryContainer = document.createElement("div");
+      categoryContainer.className = "engine-category-container";
+
+      const categoryLabel = document.createElement("span");
+      categoryLabel.className = "category-label";
+      categoryLabel.textContent = "Category:";
+      categoryContainer.appendChild(categoryLabel);
+
+      if (!isPremiumActive) {
+        const lockedBadge = document.createElement("div");
+        lockedBadge.className = "category-locked-badge";
+        lockedBadge.innerHTML = `🔒 <span>Group</span>`;
+        lockedBadge.title = "Activate Premium to group search engines into sub-menus";
+        lockedBadge.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerPremiumGuidance();
+        });
+        categoryContainer.appendChild(lockedBadge);
+      } else {
+        const select = document.createElement("select");
+        select.className = "engine-category-select";
+        select.setAttribute("data-id", engine.id);
+
+        const optNone = document.createElement("option");
+        optNone.value = "";
+        optNone.textContent = "None (Main Menu)";
+        if (!engine.category) {
+          optNone.selected = true;
+        }
+        select.appendChild(optNone);
+
+        const categories = [...new Set(engines.map(e => e.category).filter(Boolean))];
+        categories.forEach((cat) => {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          if (engine.category === cat) {
+            opt.selected = true;
+          }
+          select.appendChild(opt);
+        });
+
+        const optNew = document.createElement("option");
+        optNew.value = "__new__";
+        optNew.textContent = "+ New Category...";
+        select.appendChild(optNew);
+
+        categoryContainer.appendChild(select);
+
+        select.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+        });
+
+        select.addEventListener("change", () => {
+          const val = select.value;
+          if (val === "__new__") {
+            select.style.display = "none";
+
+            const inputWrapper = document.createElement("div");
+            inputWrapper.className = "new-category-input-wrapper";
+
+            const textInput = document.createElement("input");
+            textInput.type = "text";
+            textInput.className = "new-category-input";
+            textInput.placeholder = "New category...";
+            textInput.autocomplete = "off";
+
+            const saveBtn = document.createElement("button");
+            saveBtn.className = "btn-save-category";
+            saveBtn.title = "Save Category";
+            saveBtn.innerHTML = "✓";
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.className = "btn-cancel-category";
+            cancelBtn.title = "Cancel";
+            cancelBtn.innerHTML = "✗";
+
+            inputWrapper.appendChild(textInput);
+            inputWrapper.appendChild(saveBtn);
+            inputWrapper.appendChild(cancelBtn);
+            categoryContainer.appendChild(inputWrapper);
+
+            textInput.focus();
+
+            inputWrapper.addEventListener("mousedown", (ev) => {
+              ev.stopPropagation();
+            });
+
+            saveBtn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              const newCat = textInput.value.trim();
+              if (newCat) {
+                updateEngineCategory(engine.id, newCat);
+              } else {
+                updateEngineCategory(engine.id, "");
+              }
+            });
+
+            textInput.addEventListener("keydown", (ev) => {
+              ev.stopPropagation();
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                saveBtn.click();
+              } else if (ev.key === "Escape") {
+                ev.preventDefault();
+                cancelBtn.click();
+              }
+            });
+
+            cancelBtn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              inputWrapper.remove();
+              select.style.display = "";
+              select.value = engine.category || "";
+            });
+          } else {
+            updateEngineCategory(engine.id, val);
+          }
+        });
+      }
+
+      infoDiv.appendChild(categoryContainer);
+      // -----------------------
 
       mainDiv.appendChild(logoImg);
       mainDiv.appendChild(infoDiv);
@@ -571,6 +751,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Bind click on custom category input group to guide free tier users to premium unlock
+  if (categoryInputGroup && engineCategoryInput) {
+    categoryInputGroup.addEventListener("click", (e) => {
+      if (engineCategoryInput.disabled) {
+        e.preventDefault();
+        triggerPremiumGuidance();
+      }
+    });
+  }
+
   // Handle adding custom engine
   addForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -584,22 +774,27 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    chrome.storage.sync.get("engines", (data) => {
-      const engines = data.engines || DEFAULT_ENGINES;
+    getPremiumStatus().then((status) => {
+      const category = (status.active && engineCategoryInput) ? engineCategoryInput.value.trim() : "";
 
-      const newEngine = {
-        id: "custom_" + Date.now(),
-        name: name,
-        url: url,
-        enabled: true,
-        isDefault: false
-      };
+      chrome.storage.sync.get("engines", (data) => {
+        const engines = data.engines || DEFAULT_ENGINES;
 
-      const updated = [...engines, newEngine];
-      chrome.storage.sync.set({ engines: updated }, () => {
-        renderEngines(updated);
-        // Reset form
-        addForm.reset();
+        const newEngine = {
+          id: "custom_" + Date.now(),
+          name: name,
+          url: url,
+          category: category || undefined,
+          enabled: true,
+          isDefault: false
+        };
+
+        const updated = [...engines, newEngine];
+        chrome.storage.sync.set({ engines: updated }, () => {
+          renderEngines(updated, status.active);
+          // Reset form
+          addForm.reset();
+        });
       });
     });
   });
@@ -626,6 +821,25 @@ document.addEventListener("DOMContentLoaded", () => {
         bubbleToggle.removeAttribute("disabled");
         bubbleSwitchContainer.removeAttribute("title");
         bubbleSwitchContainer.style.cursor = "pointer";
+
+        // Configure Categories Toggle
+        if (categoriesToggle) {
+          categoriesToggle.removeAttribute("disabled");
+        }
+        if (categoriesSwitchContainer) {
+          categoriesSwitchContainer.removeAttribute("title");
+          categoriesSwitchContainer.style.cursor = "pointer";
+        }
+
+        // Configure Category Add Input
+        if (engineCategoryInput) {
+          engineCategoryInput.removeAttribute("disabled");
+          engineCategoryInput.placeholder = "e.g. Documentation";
+        }
+        if (categoryInputGroup) {
+          categoryInputGroup.removeAttribute("title");
+          categoryInputGroup.style.cursor = "default";
+        }
         
         // Render Premium Card in active state
         renderPremiumActiveCard(status.code);
@@ -639,10 +853,37 @@ document.addEventListener("DOMContentLoaded", () => {
         bubbleToggle.checked = false;
         bubbleSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
         bubbleSwitchContainer.style.cursor = "not-allowed";
+
+        // Disable Categories Toggle
+        if (categoriesToggle) {
+          categoriesToggle.setAttribute("disabled", "true");
+          categoriesToggle.checked = false;
+        }
+        if (categoriesSwitchContainer) {
+          categoriesSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
+          categoriesSwitchContainer.style.cursor = "not-allowed";
+        }
+
+        // Disable Category Add Input
+        if (engineCategoryInput) {
+          engineCategoryInput.setAttribute("disabled", "true");
+          engineCategoryInput.placeholder = "Upgrade to unlock categories";
+          engineCategoryInput.value = "";
+        }
+        if (categoryInputGroup) {
+          categoryInputGroup.setAttribute("title", "Activate Premium to group search engines");
+          categoryInputGroup.style.cursor = "not-allowed";
+        }
         
         // Render Premium Form
         renderPremiumFormCard();
       }
+
+      // Also reload engines list to reflect the updated premium lock status
+      chrome.storage.sync.get("engines", (data) => {
+        const engines = data.engines || DEFAULT_ENGINES;
+        renderEngines(engines, status.active);
+      });
     });
   }
 
@@ -667,7 +908,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     document.getElementById("deactivate-btn").addEventListener("click", () => {
       setPremiumStatus(false).then(() => {
-        chrome.storage.sync.set({ bubbleEnabled: false }, () => {
+        chrome.storage.sync.set({ bubbleEnabled: false, categoriesEnabled: false }, () => {
           checkAndRenderPremiumStatus();
         });
       });
@@ -712,8 +953,9 @@ document.addEventListener("DOMContentLoaded", () => {
       
       setTimeout(() => {
         setPremiumStatus(true, code).then(() => {
-          chrome.storage.sync.set({ bubbleEnabled: true }, () => {
+          chrome.storage.sync.set({ bubbleEnabled: true, categoriesEnabled: true }, () => {
             bubbleToggle.checked = true;
+            if (categoriesToggle) categoriesToggle.checked = true;
             checkAndRenderPremiumStatus();
           });
         });
@@ -727,13 +969,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function loadBubbleSettings() {
-    chrome.storage.sync.get("bubbleEnabled", (data) => {
+  function loadPreferencesSettings() {
+    chrome.storage.sync.get(["bubbleEnabled", "categoriesEnabled"], (data) => {
       getPremiumStatus().then((status) => {
         if (status.active) {
           bubbleToggle.checked = data.bubbleEnabled !== false;
+          if (categoriesToggle) {
+            categoriesToggle.checked = data.categoriesEnabled !== false;
+          }
         } else {
           bubbleToggle.checked = false;
+          if (categoriesToggle) {
+            categoriesToggle.checked = false;
+          }
         }
       });
     });
@@ -743,33 +991,31 @@ document.addEventListener("DOMContentLoaded", () => {
   bubbleSwitchContainer.addEventListener("click", (e) => {
     if (bubbleToggle.disabled) {
       e.preventDefault();
-      
-      const activationCard = document.getElementById("premium-activation-card");
-      if (activationCard) {
-        activationCard.scrollIntoView({ behavior: "smooth" });
-      }
-      
-      const cardBody = document.getElementById("premium-card-body").parentElement;
-      if (cardBody) {
-        cardBody.classList.add("glow-highlight");
-        setTimeout(() => {
-          cardBody.classList.remove("glow-highlight");
-        }, 3000);
-      }
-      
-      setTimeout(() => {
-        const codeInput = document.getElementById("premium-code-input");
-        if (codeInput) codeInput.focus();
-      }, 500);
+      triggerPremiumGuidance();
     }
   });
+
+  if (categoriesSwitchContainer) {
+    categoriesSwitchContainer.addEventListener("click", (e) => {
+      if (categoriesToggle && categoriesToggle.disabled) {
+        e.preventDefault();
+        triggerPremiumGuidance();
+      }
+    });
+  }
 
   bubbleToggle.addEventListener("change", () => {
     chrome.storage.sync.set({ bubbleEnabled: bubbleToggle.checked });
   });
 
+  if (categoriesToggle) {
+    categoriesToggle.addEventListener("change", () => {
+      chrome.storage.sync.set({ categoriesEnabled: categoriesToggle.checked });
+    });
+  }
+
   // Initial load
   loadEngines();
   checkAndRenderPremiumStatus();
-  loadBubbleSettings();
+  loadPreferencesSettings();
 });

@@ -75,6 +75,10 @@
               <input type="url" id="engine-url" placeholder="e.g. https://www.youtube.com/results?search_query=%s" required autocomplete="off">
               <span class="input-tip">Use <code>%s</code> where the highlighted text should be inserted.</span>
             </div>
+            <div class="input-group" id="category-input-group">
+              <label for="engine-category">Category (Optional) <span class="premium-badge-pill">Pro</span></label>
+              <input type="text" id="engine-category" placeholder="e.g. Documentation" autocomplete="off">
+            </div>
             <button type="submit" class="btn-submit">
               <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -136,6 +140,18 @@
               </div>
               <label class="switch" id="bubble-switch-container">
                 <input type="checkbox" id="bubble-enabled-toggle" disabled>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="preference-card">
+            <div class="preference-item">
+              <div class="preference-info">
+                <span class="preference-title">Group Context Menus <span class="premium-badge-pill">Premium</span></span>
+                <p class="preference-desc">Group search engines into sub-menus based on categories</p>
+              </div>
+              <label class="switch" id="categories-switch-container">
+                <input type="checkbox" id="categories-enabled-toggle" disabled>
                 <span class="slider"></span>
               </label>
             </div>
