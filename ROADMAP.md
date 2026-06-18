@@ -51,9 +51,9 @@ graph TD
 - In the right-click menu, these show up as sub-menus, keeping the main context menu clean.
 - *Example*: Right-click ➔ `Search Docs...` ➔ `MDN`, `StackOverflow`, `W3Schools`.
 
-#### 2. ⚡ Multi-Search (Concurrent Tabs)
-- Perform a search across multiple engines simultaneously.
-- Users can create "Search Groups" (e.g., a "Code Dev" group comprising StackOverflow & MDN). Clicking the group opens search results in separate tabs with one click.
+#### 2. [x] ⚡ Multi-Search (Concurrent Tabs)
+- [x] Perform a search across multiple engines simultaneously.
+- [x] Users can create "Search Groups" (e.g., a "Code Dev" group comprising StackOverflow & MDN). Clicking the group opens search results in separate tabs with one click.
 
 #### 3. [x] 🫧 Inline Hover Search Bubble
 - [x] A sleek, floating selection tooltip (popup widget) that appears directly above highlighted text (similar to Google Translate or Medium's highlight widget).
