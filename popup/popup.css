@@ -1353,8 +1353,6 @@ input:checked + .slider:before {
   cursor: not-allowed;
 }
 
-}
-
 /* --- Multi-Search Groups Styles --- */
 
 /* Groups Premium Locked State */
