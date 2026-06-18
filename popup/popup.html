@@ -156,6 +156,32 @@
               </label>
             </div>
           </div>
+          <div class="preference-card">
+            <div class="preference-item">
+              <div class="preference-info">
+                <span class="preference-title">Custom Keyboard Shortcuts <span class="premium-badge-pill">Premium</span></span>
+                <p class="preference-desc">Search highlighted text instantly using custom combinations</p>
+              </div>
+              <label class="switch" id="hotkeys-switch-container">
+                <input type="checkbox" id="hotkeys-enabled-toggle" disabled>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="preferences-section" id="hotkeys-section">
+          <h2>⌨️ Custom Hotkeys <span class="premium-badge-pill">Premium</span></h2>
+          <div class="preference-card" id="hotkeys-card">
+            <div class="hotkeys-container">
+              <div id="hotkeys-list" class="hotkeys-list">
+                <!-- Dynamically populated -->
+              </div>
+              <div class="hotkey-tip">
+                Tip: Highlight text and press the hotkey combination to search instantly. Hotkeys must use a modifier key (Alt, Ctrl, Shift, or Meta).
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="premium-section" id="premium-activation-card">

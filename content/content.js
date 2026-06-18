@@ -3,8 +3,19 @@
  * Injected content script to display a floating search widget above selected text.
  */
 
+const DEFAULT_ENGINES = [
+  { id: "mathworks", name: "MathWorks", url: "https://www.mathworks.com/search/site_search.html?q=%s", enabled: true, isDefault: true },
+  { id: "wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=%s", enabled: true, isDefault: true },
+  { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/search?q=%s", enabled: true, isDefault: true },
+  { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/search?q=%s", enabled: true, isDefault: true },
+  { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
+];
+
 let isPremium = false;
 let isBubbleEnabled = false;
+let isHotkeysEnabled = false;
+let hotkeys = {};
+let engines = [];
 
 // Emoji fallback mapper matching background worker
 function getEngineEmoji(engine) {
@@ -44,16 +55,20 @@ function cleanupListeners() {
   document.removeEventListener("mouseup", handleMouseUp);
   document.removeEventListener("selectionchange", handleSelectionChange);
   window.removeEventListener("scroll", handleScroll);
+  document.removeEventListener("keydown", handleKeyDown);
 }
 
 // Load configurations on initialization
 function loadSettingsAndInitialize() {
   if (!isContextValid()) return;
   try {
-    chrome.storage.sync.get(["premiumActive", "bubbleEnabled"], (data) => {
+    chrome.storage.sync.get(["premiumActive", "bubbleEnabled", "hotkeysEnabled", "hotkeys", "engines"], (data) => {
       if (chrome.runtime.lastError) return;
       isPremium = !!data.premiumActive;
       isBubbleEnabled = data.bubbleEnabled !== false;
+      isHotkeysEnabled = data.hotkeysEnabled !== false;
+      hotkeys = data.hotkeys || {};
+      engines = data.engines || DEFAULT_ENGINES;
     });
   } catch (e) {
     cleanupListeners();
@@ -74,6 +89,15 @@ try {
       if (changes.bubbleEnabled) {
         isBubbleEnabled = changes.bubbleEnabled.newValue !== false;
       }
+      if (changes.hotkeysEnabled) {
+        isHotkeysEnabled = changes.hotkeysEnabled.newValue !== false;
+      }
+      if (changes.hotkeys) {
+        hotkeys = changes.hotkeys.newValue || {};
+      }
+      if (changes.engines) {
+        engines = changes.engines.newValue || DEFAULT_ENGINES;
+      }
     }
   });
 } catch (e) {
@@ -84,6 +108,7 @@ try {
 document.addEventListener("mouseup", handleMouseUp);
 document.addEventListener("selectionchange", handleSelectionChange);
 window.addEventListener("scroll", handleScroll, { passive: true });
+document.addEventListener("keydown", handleKeyDown);
 
 let selectionTimeout = null;
 
@@ -162,14 +187,6 @@ function handleMouseUp(e) {
         }
         if (chrome.runtime.lastError) return;
 
-        const DEFAULT_ENGINES = [
-          { id: "mathworks", name: "MathWorks", url: "https://www.mathworks.com/search/site_search.html?q=%s", enabled: true, isDefault: true },
-          { id: "wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=%s", enabled: true, isDefault: true },
-          { id: "mdn", name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/search?q=%s", enabled: true, isDefault: true },
-          { id: "stackoverflow", name: "Stack Overflow", url: "https://stackoverflow.com/search?q=%s", enabled: true, isDefault: true },
-          { id: "google", name: "Google", url: "https://www.google.com/search?q=%s", enabled: true, isDefault: true }
-        ];
-        
         const activeEngines = (data.engines || DEFAULT_ENGINES).filter(engine => engine.enabled);
         
         if (activeEngines.length === 0) {
@@ -441,6 +458,67 @@ function hideBubble() {
         shadow.innerHTML = "";
       }
     }, 200);
+  }
+}
+
+function handleKeyDown(e) {
+  if (!isContextValid()) {
+    cleanupListeners();
+    return;
+  }
+  if (!isPremium || !isHotkeysEnabled) return;
+
+  // Verify that text selection exists and is not empty
+  const selection = window.getSelection();
+  const text = selection.toString().trim();
+  if (!text) return;
+
+  // Ignore keyboard shortcut if user is focusing an input, textarea or contenteditable element
+  const activeEl = document.activeElement;
+  if (activeEl && (
+    activeEl.tagName === "INPUT" ||
+    activeEl.tagName === "TEXTAREA" ||
+    activeEl.isContentEditable
+  )) {
+    return;
+  }
+
+  // Iterate over registered hotkeys
+  const activeEngines = engines.length > 0 ? engines : DEFAULT_ENGINES;
+
+  for (const [engineId, hotkey] of Object.entries(hotkeys)) {
+    if (!hotkey) continue;
+
+    // Check key match (case-insensitive)
+    const keyMatch = e.key.toLowerCase() === hotkey.key.toLowerCase();
+    const ctrlMatch = !!e.ctrlKey === !!hotkey.ctrlKey;
+    const altMatch = !!e.altKey === !!hotkey.altKey;
+    const shiftMatch = !!e.shiftKey === !!hotkey.shiftKey;
+    const metaMatch = !!e.metaKey === !!hotkey.metaKey;
+
+    if (keyMatch && ctrlMatch && altMatch && shiftMatch && metaMatch) {
+      // Find the engine and ensure it is enabled
+      const engine = activeEngines.find(eng => eng.id === engineId);
+      if (engine && engine.enabled) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const encodedText = encodeURIComponent(text);
+        const targetUrl = engine.url.replace("%s", encodedText);
+
+        try {
+          chrome.runtime.sendMessage({
+            action: "openSearchTab",
+            url: targetUrl,
+            query: text,
+            engineName: engine.name
+          });
+        } catch (err) {
+          cleanupListeners();
+        }
+        break;
+      }
+    }
   }
 }
 

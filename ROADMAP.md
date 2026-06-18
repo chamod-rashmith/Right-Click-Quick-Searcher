@@ -59,8 +59,8 @@ graph TD
 - [x] A sleek, floating selection tooltip (popup widget) that appears directly above highlighted text (similar to Google Translate or Medium's highlight widget).
 - [x] Click any search engine icon in the tooltip instantly without right-clicking.
 
-#### 4. ⌨️ Custom Keyboard Shortcuts (Hotkeys)
-- Highlight text and press a custom combination (e.g., `Alt + G` for Google, `Alt + W` for Wikipedia) to search instantly.
+#### 4. [x] ⌨️ Custom Keyboard Shortcuts (Hotkeys)
+- [x] Highlight text and press a custom combination (e.g., `Alt + G` for Google, `Alt + W` for Wikipedia) to search instantly.
 
 ---
 
