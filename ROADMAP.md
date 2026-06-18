@@ -1,94 +1,124 @@
 # 🗺️ Right-Click Quick Searcher - Product Roadmap
 
-This roadmap outlines the plan for the development phases of **Right-Click Quick Searcher**, detailing upcoming free enhancements and premium (Pro) version features.
+Welcome to the official roadmap for **Right-Click Quick Searcher**. This document outlines our past achievements, current work, and future vision. We are committed to building the ultimate search efficiency tool for developers, researchers, and power users.
+
+> [!NOTE]
+> The current status of development is tracked in real-time. We categorise our roadmap into distinct phases targeting core features, productivity enhancements, premium power-tools, AI integrations, and team sync ecosystems.
 
 ---
 
-## 📅 Roadmap Overview
+## 📊 Roadmap Overview
 
 ```mermaid
-graph TD
-    A[Phase 1: Stable Release - Current] --> B[Phase 2: Enhanced UI & Presets - Free]
-    B --> C[Phase 3: Premium Pro Features - Paid]
-    C --> D[Phase 4: AI & Sync Ecosystem]
+flowchart TD
+    classDef done fill:#22c55e,stroke:#15803d,stroke-width:2px,color:#fff;
+    classDef inprogress fill:#eab308,stroke:#a16207,stroke-width:2px,color:#000;
+    classDef planned fill:#3b82f6,stroke:#1d4ed8,stroke-width:2px,color:#fff;
+
+    P1["Phase 1: Core Stable Release<br/>(Q3 - Q4 2025)<br/>🟢 100% Completed"]:::done
+    P2["Phase 2: Enhanced UI & Presets (Free)<br/>(Q1 - Q3 2026)<br/>🟡 75% Completed"]:::inprogress
+    P3["Phase 3: Premium Pro Activation (Paid)<br/>(Q1 - Q2 2026)<br/>🟢 100% Completed"]:::done
+    P4["Phase 4: AI & Cloud Sync (Pro)<br/>(Q4 2026 - Q1 2027)<br/>🔵 Planned"]:::planned
+    P5["Phase 5: Power-User & Enterprise (Pro)<br/>(Q2 - Q4 2027)<br/>🔵 Planned"]:::planned
+
+    P1 --> P2
+    P1 --> P3
+    P2 --> P4
+    P3 --> P4
+    P4 --> P5
 ```
 
 ---
 
-## 🟢 Phase 1: Stable Release (Current Version)
-*Focus: Core functionality, settings synchronization, and modern look.*
+## 📈 Current Progress Dashboard
 
-- [x] **Manifest V3 Core**: Lightweight execution using a modern background service worker.
-- [x] **Manage Engines**: Enable, disable, add, and delete search engines.
-- [x] **Dynamic Updates**: Context menus rebuild instantly when settings change.
-- [x] **Emoji Visual Indicators**: Unicode emojis automatically prepended to menu items (e.g. 📊, 📖, 💬).
-- [x] **Fluent UI Settings**: Modern settings popup using Plus Jakarta Sans typography, micro-animations, and iOS-style toggles.
-- [x] **Automatic Favicons**: Resolves and renders site logos using the Google Favicon Service.
+- **Phase 1: Core Stable Release** — `██████████` **100% Completed**
+- **Phase 2: Enhanced UI & Presets (Free)** — `████████░░` **80% In Progress**
+- **Phase 3: Premium Pro Activation (Paid)** — `██████████` **100% Completed**
+- **Phase 4: AI & Cloud Sync (Pro)** — `░░░░░░░░░░` **0% Planned**
+- **Phase 5: Power-User & Enterprise (Pro)** — `░░░░░░░░░░` **0% Planned**
 
 ---
 
-## 🟡 Phase 2: Enhanced Productivity (Upcoming Free Updates)
-*Focus: Improving user efficiency and ease of customization.*
+## 🟢 Phase 1: Core Stable Release (Q3 - Q4 2025)
+*Focus: Foundation of the extension, context menu builder, and modern popup settings dashboard.*
 
-### 📋 Custom Ordering & Presets Library
-- [x] **Drag & Drop Reordering**: Let users drag search engines in the settings popup to reorder how they appear in the right-click menu.
-- [x] **Preset Library**: Add a "Recommended Engines" catalog where users can add engines (e.g., GitHub, DuckDuckGo, Reddit, YouTube, Amazon) with a single click instead of typing URLs manually.
-- [x] **Search History Dashboard**: A local log of search terms with simple export and clear functions.
-
-### 🎨 Visual & UX Improvements
-- **Theme Support**: Standard dark theme toggling for the popup to match system preferences.
-- **Icon Selector**: Allow users to choose custom emojis or upload an icon when adding/editing custom search engines.
+- [x] **Manifest V3 Core** `[DONE 🟢]` — Lightweight, secure execution using a modern background service worker.
+- [x] **Dynamic Context Menus** `[DONE 🟢]` — Menus rebuild instantly in real-time when toggles or custom engines are changed.
+- [x] **Search Engine Management** `[DONE 🟢]` — Easily enable, disable, add, and delete search engines.
+- [x] **Emoji Visual Indicators** `[DONE 🟢]` — Unicode emojis prepended to search engines in the context menu for easy visual scanning (e.g. 📊, 📖, 💬).
+- [x] **Automatic Favicon Fetcher** `[DONE 🟢]` — Retrieves high-res site favicons using the Google Favicon Service API.
+- [x] **Fluent UI Dashboard** `[DONE 🟢]` — Stunning glassmorphic settings page using Plus Jakarta Sans typography, micro-interactions, and iOS-style smooth toggles.
 
 ---
 
-## 💎 Phase 3: Premium (Pro) Tier Plan
-*Focus: Advanced power-user utilities and premium customization options.*
+## 🟡 Phase 2: Enhanced UI & Presets (Free Tier) (Q1 - Q3 2026)
+*Focus: Streamlining configuration and making setup effortless for all users.*
 
-### 🛠️ Key Premium Features
-
-#### 1. [x] 📂 Custom Sub-Menus & Nested Groups
-- Group search engines into custom categories (e.g., "Documentation", "Dev Tools", "Entertainment").
-- In the right-click menu, these show up as sub-menus, keeping the main context menu clean.
-- *Example*: Right-click ➔ `Search Docs...` ➔ `MDN`, `StackOverflow`, `W3Schools`.
-
-#### 2. [x] ⚡ Multi-Search (Concurrent Tabs)
-- [x] Perform a search across multiple engines simultaneously.
-- [x] Users can create "Search Groups" (e.g., a "Code Dev" group comprising StackOverflow & MDN). Clicking the group opens search results in separate tabs with one click.
-
-#### 3. [x] 🫧 Inline Hover Search Bubble
-- [x] A sleek, floating selection tooltip (popup widget) that appears directly above highlighted text (similar to Google Translate or Medium's highlight widget).
-- [x] Click any search engine icon in the tooltip instantly without right-clicking.
-
-#### 4. [x] ⌨️ Custom Keyboard Shortcuts (Hotkeys)
-- [x] Highlight text and press a custom combination (e.g., `Alt + G` for Google, `Alt + W` for Wikipedia) to search instantly.
+- [x] **Drag & Drop Reordering** `[DONE 🟢 - Q1 2026]` — Reorder engines in the settings dashboard to control context menu appearance order.
+- [x] **Preset Library Catalog** `[DONE 🟢 - Q1 2026]` — Quick-add catalog with popular presets (GitHub, DuckDuckGo, Reddit, YouTube, MDN, StackOverflow) in one click.
+- [x] **Local Search History Dashboard** `[DONE 🟢 - Q1 2026]` — A local log of search terms with export, search, and clear functions.
+- [ ] **Standard Theme Support** `[IN PROGRESS 🟡 - Target Q3 2026]` — Toggling between Light, Dark, and System theme preferences with automatic style matching.
+- [ ] **Custom Emoji & Icon Selector** `[IN PROGRESS 🟡 - Target Q3 2026]` — Choose from a built-in emoji list or upload custom icons when creating/editing custom search engines.
+- [ ] **Quick Settings Backup (Import/Export)** `[PLANNED 🔵 - Target Q3 2026]` — Export and import settings (engines, active toggles) to a local JSON file to backup or share config easily. *(NEW SUGGESTION)*
+- [ ] **Local Search Analytics** `[PLANNED 🔵 - Target Q3 2026]` — A private, interactive statistics panel showing search trends and engine usage frequency. *(NEW SUGGESTION)*
 
 ---
 
-## 🚀 Phase 4: AI Integration & Sync (Pro Tier Ecosystem)
-*Focus: Cloud-based and AI-powered intelligence.*
+## 💎 Phase 3: Premium Pro Activation (Paid Tier) (Q1 - Q2 2026)
+*Focus: Premium productivity, deep browser integrations, and advanced workflow utilities.*
 
-### 🤖 AI Search & Summarization
-- **AI Search Engines**: Add a prompt engine connected to Gemini, Claude, or ChatGPT.
-- **Right-Click & Explain**: Send highlighted code or text directly to an AI API. The explanation shows up inside a beautiful custom side-panel in Chrome.
-
-### ☁️ Cloud Sync & Sync Groups
-- Save custom search engines, presets, and history to the cloud.
-- Automatically sync settings across multiple computers (e.g., work and home laptops) using a premium account login.
+- [x] **Premium Activation & Verification** `[DONE 🟢 - Q2 2026]` — A secure offline cryptographic verification system using `.key` files generated from Ko-fi purchases.
+- [x] **Custom Sub-menus & Grouping** `[DONE 🟢 - Q2 2026]` — Nest search engines into custom categories (e.g., "Dev Tools", "Reference") to clean up the main context menu.
+- [x] **Multi-Search (Concurrent Tabs)** `[DONE 🟢 - Q2 2026]` — Create custom "Search Groups" to open searches in multiple tabs/engines simultaneously with one click.
+- [x] **Inline Hover Search Bubble** `[DONE 🟢 - Q2 2026]` — A sleek, floating highlight widget that appears above text selection, allowing instant searches without right-clicking.
+- [x] **Custom Keyboard Shortcuts (Hotkeys)** `[DONE 🟢 - Q2 2026]` — Configure keyboard shortcuts (e.g., `Alt + 1` to search selected text on Google) for ultimate speed.
 
 ---
 
-## 🔒 Proposed Premium Monetization Model
+## 🚀 Phase 4: AI Integration & Cloud Sync (Q4 2026 - Q1 2027)
+*Focus: Deep AI capabilities and multi-device coordination.*
 
-To balance user adoption with sustainable development:
+- [ ] **AI Summarization & Side-panel** `[PLANNED 🔵 - Target Q4 2026]` — Select text or code, right-click to "Explain/Summarize", and view response in a custom Chrome side-panel (Gemini, Claude, GPT integration).
+- [ ] **Smart Clipboard Searcher** `[PLANNED 🔵 - Target Q4 2026]` — Trigger a quick search on whatever text is currently inside the system clipboard using a hotkey, bypassing text selection. *(NEW SUGGESTION)*
+- [ ] **Cross-Device Cloud Sync** `[PLANNED 🔵 - Target Q1 2027]` — Encrypted syncing of custom engines, hotkeys, and groups across multiple browser installations via Supabase auth.
+- [ ] **Custom CSS Hover Bubble Styling** `[PLANNED 🔵 - Target Q1 2027]` — Fully style the inline hover bubble (transparency, border radius, backgrounds) to match any desktop theme. *(NEW SUGGESTION)*
 
-| Feature Tier | Free Version | Premium Version ($1.99/mo or $12 Lifetime) |
-| :--- | :---: | :---: |
-| **Max Custom Engines** | Up to 5 custom | Unlimited |
-| **Default Presets** | Yes | Yes |
-| **Menu Reordering** | Yes | Yes |
-| **Custom Subfolders/Grouping** | ❌ (Flat menu only) | Yes |
-| **Multi-Search (One click, multi-tab)**| ❌ | Yes |
-| **Floating Hover Bubble** | ❌ | Yes |
-| **Custom Hotkeys** | ❌ | Yes |
-| **AI Side-panel Search** | ❌ | Yes (Bring Your Own API Key or Premium Credits) |
-| **Cross-Device Cloud Sync** | ❌ (Local storage only) | Yes |
+---
+
+## ⚡ Phase 5: Power-User Automation & Enterprise (Q2 - Q4 2027)
+*Focus: Advanced scripting, proxy capabilities, and collaborative workspaces.*
+
+- [ ] **Search Query Scripting (JS)** `[PLANNED 🔵 - Target Q2 2027]` — Define custom JS helper functions to transform, clean, or enrich selected queries before routing them to the search engine. *(NEW SUGGESTION)*
+- [ ] **Private / Incognito Routing** `[PLANNED 🔵 - Target Q3 2027]` — Configure certain engines or search actions to open in Incognito/Private tabs automatically for privacy. *(NEW SUGGESTION)*
+- [ ] **Enterprise Shared Repositories** `[PLANNED 🔵 - Target Q4 2027]` — Enable organizations to host and sync internal custom search engines (Jira, Wiki, Internal Directory) from a central team repository. *(NEW SUGGESTION)*
+
+---
+
+## 🔒 Pro vs Free Feature Matrix
+
+| Feature | Free Version | Premium Pro ($1.99/mo or $12 Lifetime) | Status |
+| :--- | :---: | :---: | :---: |
+| **Max Custom Engines** | Up to 5 custom | Unlimited | Completed 🟢 |
+| **Default Presets Catalog** | Yes | Yes | Completed 🟢 |
+| **Menu Reordering (Drag & Drop)**| Yes | Yes | Completed 🟢 |
+| **Standard Themes (Light/Dark)** | Yes | Yes | In Progress 🟡 |
+| **Custom Emoji / Icons Selector**| Yes | Yes | In Progress 🟡 |
+| **Import / Export Settings** | Yes (Local JSON) | Yes | Planned 🔵 |
+| **Local Search Analytics** | Yes | Yes (Detailed Graphs) | Planned 🔵 |
+| **Custom Subfolders / Sub-menus**| ❌ (Flat menu only) | Yes | Completed 🟢 |
+| **Multi-Search (Concurrent tabs)**| ❌ | Yes | Completed 🟢 |
+| **Floating Hover Bubble** | ❌ | Yes | Completed 🟢 |
+| **Custom Hotkeys / Shortcuts** | ❌ | Yes | Completed 🟢 |
+| **Smart Clipboard Searcher** | ❌ | Yes | Planned 🔵 |
+| **Custom CSS Hover Bubble** | ❌ | Yes | Planned 🔵 |
+| **AI Explain & Side-panel** | ❌ | Yes (Bring Your Own API Key) | Planned 🔵 |
+| **Cross-Device Cloud Sync** | ❌ (Local storage only) | Yes | Planned 🔵 |
+| **Search Query Scripting (JS)** | ❌ | Yes | Planned 🔵 |
+| **Private / Incognito Routing** | ❌ | Yes | Planned 🔵 |
+| **Enterprise Team Sync** | ❌ | Yes | Planned 🔵 |
+
+---
+
+> [!TIP]
+> **To activate Premium Pro:** Go to the extension settings, head to the "Premium" tab, and upload your Ko-fi transaction `license.key` file. Thank you for supporting the project!

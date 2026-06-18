@@ -17,6 +17,16 @@ It features a beautiful glassmorphic settings dashboard to manage your search en
 
 ---
 
+## 🗺️ Product Roadmap
+
+Stay updated with our feature release schedule and milestones! Check out our detailed **[Product Roadmap](ROADMAP.md)** to explore:
+- 🟢 **Phase 1 & 3**: Core features and Premium Pro features (Sub-menus, Multi-Search, Shortcuts, and License Verification) — **100% Completed**.
+- 🟡 **Phase 2**: UI/UX enhancements and local settings backup/analytics — **80% In Progress**.
+- 🔵 **Phase 4 & 5**: AI Integration, side-panel tools, cloud sync, and enterprise collaboration — **Planned**.
+
+---
+
+
 ## 🚀 Installation
 
 Follow these quick steps to load the extension in Developer Mode:
