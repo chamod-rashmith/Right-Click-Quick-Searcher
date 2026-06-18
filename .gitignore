@@ -97,3 +97,6 @@ service-account.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# License files
+license.key

@@ -1598,4 +1598,54 @@ input:checked + .slider:before {
   margin: 0;
 }
 
+/* Drag and Drop Zone for License File */
+.license-drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 14px;
+  text-align: center;
+  background-color: var(--bg-app);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  position: relative;
+}
+
+.license-drop-zone:hover, .license-drop-zone.dragover {
+  border-color: #f59e0b; /* Premium accent color */
+  background-color: rgba(245, 158, 11, 0.03);
+}
+
+.license-drop-zone-icon {
+  font-size: 26px;
+  animation: float-icon 3s ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes float-icon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.license-drop-zone-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.license-drop-zone-subtext {
+  font-size: 10px;
+  color: var(--text-tip);
+}
+
+.license-file-input {
+  display: none;
+}
+
+
 

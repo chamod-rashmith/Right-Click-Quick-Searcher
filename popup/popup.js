@@ -884,7 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (groupsActiveState) groupsActiveState.style.display = "flex";
         
         // Render Premium Card in active state
-        renderPremiumActiveCard(status.code);
+        renderPremiumActiveCard(status);
       } else {
         // UI is Lite (non-premium)
         appBadge.textContent = "Lite V1.0";
@@ -957,12 +957,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function renderPremiumActiveCard(code) {
+  function renderPremiumActiveCard(status) {
     premiumCard.parentElement.classList.add("active-state");
+    const issuedText = status.issuedTo ? `<p class="premium-description" style="margin-top: 4px; font-weight: 600; color: #b45309;">Supporter License: ${status.issuedTo}</p>` : '';
     premiumCard.innerHTML = `
       <div class="premium-header animate-fade-in">
         <span class="premium-title">💎 Premium Status: Active</span>
         <p class="premium-description">You have unlocked all Pro features! Thank you for supporting the development.</p>
+        ${issuedText}
       </div>
       <div class="premium-active-row animate-fade-in">
         <span class="premium-active-label">
@@ -990,55 +992,107 @@ document.addEventListener("DOMContentLoaded", () => {
     premiumCard.innerHTML = `
       <div class="premium-header">
         <span class="premium-title">Unlock Premium Mode</span>
-        <p class="premium-description">Enter a license key to unlock the Inline Hover Search Bubble and future Pro features.</p>
+        <p class="premium-description">Upload your <code>license.key</code> file received after supporting on Ko-fi to unlock all Pro features.</p>
       </div>
-      <form id="premium-form" class="premium-form">
-        <div class="premium-input-group">
-          <input type="text" id="premium-code-input" placeholder="e.g. PRO-BUBBLE-2026" required autocomplete="off">
-          <button type="submit" class="btn-premium-activate" id="premium-btn">Activate</button>
-        </div>
-        <div class="premium-dev-helper">
-          <span>Try: <code>PRO-BUBBLE-2026</code> or <code>QUICK-SEARCH-PRO</code></span>
-        </div>
-        <div class="premium-message" id="premium-message"></div>
-      </form>
+      
+      <!-- Drag & Drop Zone -->
+      <div class="license-drop-zone" id="license-drop-zone">
+        <span class="license-drop-zone-icon">🔑</span>
+        <span class="license-drop-zone-text">Drag & drop your license.key file here</span>
+        <span class="license-drop-zone-subtext">or click to browse files</span>
+        <input type="file" id="license-file-input" class="license-file-input" accept=".key,.json">
+      </div>
+      
+      <div class="premium-message" id="premium-message" style="margin-top: 8px;"></div>
     `;
-    
-    const form = document.getElementById("premium-form");
-    if (form) {
-      form.addEventListener("submit", handlePremiumSubmit);
+
+    // Bind Drag and Drop events
+    const dropZone = document.getElementById("license-drop-zone");
+    const fileInput = document.getElementById("license-file-input");
+
+    if (dropZone && fileInput) {
+      // Click on drop zone triggers file input click
+      dropZone.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      // Drag events
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("dragover");
+      });
+
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleLicenseFile(files[0]);
+        }
+      });
+
+      // File input change
+      fileInput.addEventListener("change", (e) => {
+        const files = e.target.files;
+        if (files.length > 0) {
+          handleLicenseFile(files[0]);
+        }
+      });
     }
   }
 
-  function handlePremiumSubmit(e) {
-    e.preventDefault();
-    const input = document.getElementById("premium-code-input");
+  function handleLicenseFile(file) {
     const message = document.getElementById("premium-message");
-    if (!input || !message) return;
-    const code = input.value.trim();
-    
-    if (checkCode(code)) {
-      message.className = "premium-message success animate-fade-in";
-      message.textContent = "Premium activated successfully! ✨";
-      
-      setTimeout(() => {
-        setPremiumStatus(true, code).then(() => {
-          chrome.storage.sync.set({ bubbleEnabled: true, categoriesEnabled: true, hotkeysEnabled: true, groupsEnabled: true }, () => {
-            bubbleToggle.checked = true;
-            if (categoriesToggle) categoriesToggle.checked = true;
-            if (hotkeysToggle) hotkeysToggle.checked = true;
-            if (groupsToggle) groupsToggle.checked = true;
-            checkAndRenderPremiumStatus();
+    if (!message) return;
+
+    // Show loading state
+    message.className = "premium-message success animate-fade-in";
+    message.textContent = "Reading license file...";
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const text = e.target.result;
+      const result = await verifyLicenseFile(text);
+
+      if (result.isValid) {
+        message.className = "premium-message success animate-fade-in";
+        message.textContent = `Valid License! Activating Premium... ✨`;
+        
+        setTimeout(() => {
+          setPremiumStatus(true, "LICENSE_FILE", result.details).then(() => {
+            chrome.storage.sync.set({ 
+              bubbleEnabled: true, 
+              categoriesEnabled: true, 
+              hotkeysEnabled: true, 
+              groupsEnabled: true 
+            }, () => {
+              bubbleToggle.checked = true;
+              if (categoriesToggle) categoriesToggle.checked = true;
+              if (hotkeysToggle) hotkeysToggle.checked = true;
+              if (groupsToggle) groupsToggle.checked = true;
+              checkAndRenderPremiumStatus();
+            });
           });
-        });
-      }, 800);
-    } else {
+        }, 1000);
+      } else {
+        message.className = "premium-message error";
+        message.textContent = result.error || "Verification failed.";
+        message.style.animation = 'none';
+        message.offsetHeight; /* trigger reflow */
+        message.style.animation = null;
+      }
+    };
+
+    reader.onerror = () => {
       message.className = "premium-message error";
-      message.textContent = "Invalid code. Please try again.";
-      message.style.animation = 'none';
-      message.offsetHeight; /* trigger reflow */
-      message.style.animation = null;
-    }
+      message.textContent = "Error reading the file.";
+    };
+
+    reader.readAsText(file);
   }
 
   function loadHotkeys() {
