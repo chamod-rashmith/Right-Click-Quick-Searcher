@@ -72,7 +72,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       
       if (targetTab === "history") {
-        loadHistory();
+        const activeSubTabBtn = document.querySelector(".sub-tab-btn.active");
+        const activeSubTab = activeSubTabBtn ? activeSubTabBtn.getAttribute("data-sub-tab") : "log";
+        if (activeSubTab === "log") {
+          loadHistory();
+        } else {
+          loadAnalytics(activeRange);
+        }
       } else if (targetTab === "engines") {
         loadEngines();
       } else if (targetTab === "groups") {
@@ -80,6 +86,31 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (targetTab === "settings") {
         loadPreferencesSettings();
         loadHotkeys();
+      }
+    });
+  });
+
+  // --- Sub-Tab Navigation (Inside History) ---
+  const subTabButtons = document.querySelectorAll(".sub-tab-btn");
+  const subTabPanels = document.querySelectorAll(".sub-tab-panel");
+
+  subTabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetSubTab = btn.getAttribute("data-sub-tab");
+      
+      subTabButtons.forEach((b) => b.classList.remove("active"));
+      subTabPanels.forEach((p) => p.classList.remove("active"));
+      
+      btn.classList.add("active");
+      const activeSubPanel = document.getElementById(`sub-panel-${targetSubTab}`);
+      if (activeSubPanel) {
+        activeSubPanel.classList.add("active");
+      }
+      
+      if (targetSubTab === "log") {
+        loadHistory();
+      } else if (targetSubTab === "analytics") {
+        loadAnalytics(activeRange);
       }
     });
   });
@@ -1636,6 +1667,31 @@ document.addEventListener("DOMContentLoaded", () => {
       if (changes.engines || changes.hotkeys || changes.premiumActive || changes.groups || changes.groupsEnabled) {
         loadHotkeys();
         loadGroups();
+        const activeTabBtn = document.querySelector(".tab-btn.active");
+        const activeTab = activeTabBtn ? activeTabBtn.getAttribute("data-tab") : "";
+        if (activeTab === "engines") {
+          loadEngines();
+        } else if (activeTab === "history") {
+          const activeSubTabBtn = document.querySelector(".sub-tab-btn.active");
+          const activeSubTab = activeSubTabBtn ? activeSubTabBtn.getAttribute("data-sub-tab") : "log";
+          if (activeSubTab === "analytics") {
+            loadAnalytics(activeRange);
+          }
+        }
+      }
+    } else if (areaName === "local") {
+      if (changes.history) {
+        const activeTabBtn = document.querySelector(".tab-btn.active");
+        const activeTab = activeTabBtn ? activeTabBtn.getAttribute("data-tab") : "";
+        if (activeTab === "history") {
+          const activeSubTabBtn = document.querySelector(".sub-tab-btn.active");
+          const activeSubTab = activeSubTabBtn ? activeSubTabBtn.getAttribute("data-sub-tab") : "log";
+          if (activeSubTab === "log") {
+            loadHistory();
+          } else {
+            loadAnalytics(activeRange);
+          }
+        }
       }
     }
   });

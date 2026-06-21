@@ -32,7 +32,7 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-app);
   color: var(--text-main);
-  width: 410px;
+  width: 420px;
   padding: 16px;
   font-size: 14px;
   line-height: 1.5;
@@ -720,13 +720,13 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   background: none;
   border: none;
-  padding: 8px 6px;
+  padding: 8px 3px;
   border-radius: var(--radius-md);
   font-family: var(--font-family);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text-sub);
   cursor: pointer;

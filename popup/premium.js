@@ -55,7 +55,7 @@ async function verifyLicenseFile(fileContentText) {
       return { isValid: false, error: "License signature verification failed." };
     }
   } catch (err) {
-    console.error("Verification error:", err);
+    console.warn("Failed to parse or verify license:", err.message);
     return { isValid: false, error: "Failed to parse license file. Make sure it is a valid .key file." };
   }
 }

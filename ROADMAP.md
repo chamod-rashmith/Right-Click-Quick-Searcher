@@ -61,7 +61,7 @@ flowchart TD
 - [ ] **Standard Theme Support** `[IN PROGRESS 🟡 - Target Q3 2026]` — Toggling between Light, Dark, and System theme preferences with automatic style matching.
 - [ ] **Custom Emoji & Icon Selector** `[IN PROGRESS 🟡 - Target Q3 2026]` — Choose from a built-in emoji list or upload custom icons when creating/editing custom search engines.
 - [ ] **Quick Settings Backup (Import/Export)** `[PLANNED 🔵 - Target Q3 2026]` — Export and import settings (engines, active toggles) to a local JSON file to backup or share config easily. *(NEW SUGGESTION)*
-- [ ] **Local Search Analytics** `[PLANNED 🔵 - Target Q3 2026]` — A private, interactive statistics panel showing search trends and engine usage frequency. *(NEW SUGGESTION)*
+- [x] **Local Search Analytics** `[DONE 🟢 - Q2 2026]` — A private, interactive statistics panel showing search trends and engine usage frequency. *(NEW SUGGESTION)*
 
 ---
 
@@ -105,7 +105,7 @@ flowchart TD
 | **Standard Themes (Light/Dark)** | Yes | Yes | In Progress 🟡 |
 | **Custom Emoji / Icons Selector**| Yes | Yes | In Progress 🟡 |
 | **Import / Export Settings** | Yes (Local JSON) | Yes | Planned 🔵 |
-| **Local Search Analytics** | Yes | Yes (Detailed Graphs) | Planned 🔵 |
+| **Local Search Analytics** | Yes | Yes (Detailed Graphs) | Completed 🟢 |
 | **Custom Subfolders / Sub-menus**| ❌ (Flat menu only) | Yes | Completed 🟢 |
 | **Multi-Search (Concurrent tabs)**| ❌ | Yes | Completed 🟢 |
 | **Floating Hover Bubble** | ❌ | Yes | Completed 🟢 |
