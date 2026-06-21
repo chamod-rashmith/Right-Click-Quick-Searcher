@@ -95,3 +95,5 @@ If you find this extension useful and want to support its active development, co
 Proprietary & Confidential. Copyright (c) 2026 **Rashmith C. Pramuditha**. All Rights Reserved.
 
 This project is private, not open-source, and unauthorized copying, distribution, or modification of these files is strictly prohibited.
+
+For complete terms, please refer to the detailed [End User License Agreement (EULA)](LICENSE).
