@@ -16,6 +16,8 @@ let isBubbleEnabled = false;
 let isHotkeysEnabled = false;
 let hotkeys = {};
 let engines = [];
+let bubbleSize = "medium";
+let currentSelectionRect = null;
 
 // Emoji fallback mapper matching background worker
 function getEngineEmoji(engine) {
@@ -62,13 +64,14 @@ function cleanupListeners() {
 function loadSettingsAndInitialize() {
   if (!isContextValid()) return;
   try {
-    chrome.storage.sync.get(["premiumActive", "bubbleEnabled", "hotkeysEnabled", "hotkeys", "engines"], (data) => {
+    chrome.storage.sync.get(["premiumActive", "bubbleEnabled", "hotkeysEnabled", "hotkeys", "engines", "bubbleSize"], (data) => {
       if (chrome.runtime.lastError) return;
       isPremium = !!data.premiumActive;
       isBubbleEnabled = data.bubbleEnabled !== false;
       isHotkeysEnabled = data.hotkeysEnabled !== false;
       hotkeys = data.hotkeys || {};
       engines = data.engines || DEFAULT_ENGINES;
+      bubbleSize = data.bubbleSize || "medium";
     });
   } catch (e) {
     cleanupListeners();
@@ -97,6 +100,10 @@ try {
       }
       if (changes.engines) {
         engines = changes.engines.newValue || DEFAULT_ENGINES;
+      }
+      if (changes.bubbleSize) {
+        bubbleSize = changes.bubbleSize.newValue || "medium";
+        updateOpenBubbleSize(bubbleSize);
       }
     }
   });
@@ -178,9 +185,9 @@ function handleMouseUp(e) {
       return;
     }
     
-    // Query active search engines
+    // Query active search engines and size preference
     try {
-      chrome.storage.sync.get("engines", (data) => {
+      chrome.storage.sync.get(["engines", "bubbleSize"], (data) => {
         if (!isContextValid()) {
           cleanupListeners();
           return;
@@ -194,7 +201,8 @@ function handleMouseUp(e) {
           return;
         }
         
-        renderBubbleUI(activeEngines, text, rect);
+        bubbleSize = data.bubbleSize || "medium";
+        renderBubbleUI(activeEngines, text, rect, bubbleSize);
       });
     } catch (err) {
       cleanupListeners();
@@ -202,7 +210,10 @@ function handleMouseUp(e) {
   }, 0);
 }
 
-function renderBubbleUI(engines, text, rect) {
+function renderBubbleUI(engines, text, rect, size) {
+  currentSelectionRect = rect;
+  bubbleSize = size || "medium";
+
   let container = document.getElementById("quick-search-bubble-container");
   if (!container) {
     container = document.createElement("div");
@@ -239,25 +250,61 @@ function renderBubbleUI(engines, text, rect) {
       transform-origin: bottom center;
     }
     .bubble {
+      --bubble-height: 44px;
+      --bubble-padding: 8px 12px;
+      --bubble-gap: 8px;
+      --btn-size: 30px;
+      --icon-size: 18px;
+      --emoji-size: 15px;
+
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--bubble-gap);
       background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 9999px;
-      padding: 8px 12px;
+      padding: var(--bubble-padding);
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 16px -6px rgba(0, 0, 0, 0.3);
-      height: 44px;
+      height: var(--bubble-height);
       box-sizing: border-box;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    
+    .bubble.size-small {
+      --bubble-height: 36px;
+      --bubble-padding: 6px 10px;
+      --bubble-gap: 6px;
+      --btn-size: 24px;
+      --icon-size: 14px;
+      --emoji-size: 12px;
+    }
+    
+    .bubble.size-medium {
+      --bubble-height: 44px;
+      --bubble-padding: 8px 12px;
+      --bubble-gap: 8px;
+      --btn-size: 30px;
+      --icon-size: 18px;
+      --emoji-size: 15px;
+    }
+    
+    .bubble.size-large {
+      --bubble-height: 52px;
+      --bubble-padding: 10px 14px;
+      --bubble-gap: 10px;
+      --btn-size: 36px;
+      --icon-size: 22px;
+      --emoji-size: 18px;
+    }
+
     .btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
+      width: var(--btn-size);
+      height: var(--btn-size);
       border-radius: 50%;
       border: none;
       background: rgba(255, 255, 255, 0.08);
@@ -276,19 +323,45 @@ function renderBubbleUI(engines, text, rect) {
       transform: scale(0.92) translateY(-1px);
     }
     .btn img {
-      width: 18px;
-      height: 18px;
+      width: var(--icon-size);
+      height: var(--icon-size);
       border-radius: 3px;
       object-fit: contain;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .btn .emoji {
-      font-size: 15px;
+      font-size: var(--emoji-size);
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     
+    .divider {
+      width: 1px;
+      height: var(--icon-size);
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 2px;
+      align-self: center;
+      flex-shrink: 0;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-resize {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .btn-resize:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .btn-resize svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      object-fit: contain;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     /* Sleek Scoped Tooltips */
     .btn::after {
       content: attr(data-tooltip);
@@ -333,7 +406,7 @@ function renderBubbleUI(engines, text, rect) {
   wrapper.className = "bubble-wrapper";
   
   const bubble = document.createElement("div");
-  bubble.className = "bubble";
+  bubble.className = `bubble size-${bubbleSize}`;
   
   engines.forEach((engine) => {
     const btn = document.createElement("button");
@@ -403,18 +476,87 @@ function renderBubbleUI(engines, text, rect) {
     bubble.appendChild(btn);
   });
   
+  // Append Divider
+  const divider = document.createElement("div");
+  divider.className = "divider";
+  bubble.appendChild(divider);
+
+  // Append Resize Cycle Button
+  const resizeBtn = document.createElement("button");
+  resizeBtn.className = "btn btn-resize";
+  resizeBtn.setAttribute("data-tooltip", `Size: ${bubbleSize.charAt(0).toUpperCase() + bubbleSize.slice(1)}`);
+  
+  // SVG of Small "A" and Large "A"
+  resizeBtn.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 17L7 9L10 17" />
+      <path d="M5.2 14H8.8" />
+      <path d="M13 17L17 7L21 17" />
+      <path d="M14.6 13H19.4" />
+    </svg>
+  `;
+
+  resizeBtn.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  resizeBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    let nextSize = "medium";
+    if (bubbleSize === "small") nextSize = "medium";
+    else if (bubbleSize === "medium") nextSize = "large";
+    else if (bubbleSize === "large") nextSize = "small";
+    
+    bubbleSize = nextSize;
+    if (isContextValid()) {
+      chrome.storage.sync.set({ bubbleSize: nextSize });
+    }
+    
+    updateBubbleSizeUI(bubble, resizeBtn, wrapper, container, engines.length);
+  });
+
+  bubble.appendChild(resizeBtn);
   wrapper.appendChild(bubble);
   shadow.appendChild(wrapper);
+  
+  // Initial positioning
+  updateBubbleSizeUI(bubble, resizeBtn, wrapper, container, engines.length);
+  
+  // Trigger animations
+  setTimeout(() => {
+    wrapper.classList.add("visible");
+  }, 20);
+}
+
+// Reposition and rescale bubble dynamically
+function updateBubbleSizeUI(bubble, resizeBtn, wrapper, container, enginesLength) {
+  bubble.className = `bubble size-${bubbleSize}`;
+  if (resizeBtn) {
+    resizeBtn.setAttribute("data-tooltip", `Size: ${bubbleSize.charAt(0).toUpperCase() + bubbleSize.slice(1)}`);
+  }
+  
+  if (!currentSelectionRect) return;
   
   // Calculate horizontal boundary margins
   const screenPad = 15;
   const viewportWidth = window.innerWidth;
   
-  // Estimate bubble width (items length * 38px + 24px padding)
-  const approxWidth = 24 + (engines.length * 38);
+  // Estimate bubble width
+  let approxWidth;
+  if (bubbleSize === "small") {
+    approxWidth = 20 + (enginesLength * 24) + (enginesLength * 6) + 1 + 6 + 24;
+  } else if (bubbleSize === "large") {
+    approxWidth = 28 + (enginesLength * 36) + (enginesLength * 10) + 1 + 10 + 36;
+  } else {
+    approxWidth = 24 + (enginesLength * 30) + (enginesLength * 8) + 1 + 8 + 30;
+  }
+  
   const halfWidth = approxWidth / 2;
   
-  let viewX = rect.left + (rect.width / 2);
+  let viewX = currentSelectionRect.left + (currentSelectionRect.width / 2);
   if (viewX - halfWidth < screenPad) {
     viewX = halfWidth + screenPad;
   } else if (viewX + halfWidth > viewportWidth - screenPad) {
@@ -424,22 +566,44 @@ function renderBubbleUI(engines, text, rect) {
   const absLeft = viewX + window.scrollX;
   
   // Vertical spacing calculations
-  const spaceAbove = rect.top;
-  const showBelow = spaceAbove < 62; // Show below if space above is too tight (bubble height is 44px + 10px spacing + 8px scale offset)
+  let bubbleHeight = 44;
+  if (bubbleSize === "small") bubbleHeight = 36;
+  if (bubbleSize === "large") bubbleHeight = 52;
   
-  let absTop = rect.top + window.scrollY - 54; // Position 10px above (bubble height is 44px)
+  const spaceAbove = currentSelectionRect.top;
+  const showBelow = spaceAbove < (bubbleHeight + 18);
+  
+  let absTop = currentSelectionRect.top + window.scrollY - (bubbleHeight + 10);
   if (showBelow) {
-    absTop = rect.bottom + window.scrollY + 10;
+    absTop = currentSelectionRect.bottom + window.scrollY + 10;
     wrapper.classList.add("below");
+  } else {
+    wrapper.classList.remove("below");
   }
   
   container.style.left = absLeft + "px";
   container.style.top = absTop + "px";
+}
+
+// Live sync update from storage onChange
+function updateOpenBubbleSize(newSize) {
+  const container = document.getElementById("quick-search-bubble-container");
+  if (!container) return;
   
-  // Trigger animations
-  setTimeout(() => {
-    wrapper.classList.add("visible");
-  }, 20);
+  const shadow = container.shadowRoot;
+  if (!shadow) return;
+  
+  const bubble = shadow.querySelector(".bubble");
+  const resizeBtn = shadow.querySelector(".btn-resize");
+  const wrapper = shadow.querySelector(".bubble-wrapper");
+  
+  if (bubble && wrapper) {
+    const buttons = bubble.querySelectorAll(".btn:not(.btn-resize)");
+    const enginesLength = buttons.length;
+    
+    bubbleSize = newSize;
+    updateBubbleSizeUI(bubble, resizeBtn, wrapper, container, enginesLength);
+  }
 }
 
 function hideBubble() {

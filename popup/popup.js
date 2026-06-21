@@ -37,6 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const premiumCard = document.getElementById("premium-card-body");
   const bubbleSwitchContainer = document.getElementById("bubble-switch-container");
   const bubbleToggle = document.getElementById("bubble-enabled-toggle");
+  const bubbleSizeSubpanel = document.getElementById("bubble-size-subpanel");
+  const bubbleSizeSelector = document.getElementById("bubble-size-selector");
   const categoriesSwitchContainer = document.getElementById("categories-switch-container");
   const categoriesToggle = document.getElementById("categories-enabled-toggle");
   const hotkeysSwitchContainer = document.getElementById("hotkeys-switch-container");
@@ -984,6 +986,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderEngines(engines, status.active);
         renderHotkeys(engines, hotkeys, status.active);
         renderGroups(groups, engines, status.active);
+        loadPreferencesSettings();
       });
     });
   }
@@ -1331,11 +1334,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function updateBubbleSizeSubpanelVisibility(isPremiumActive, isBubbleEnabled) {
+    if (bubbleSizeSubpanel) {
+      if (isPremiumActive && isBubbleEnabled) {
+        bubbleSizeSubpanel.style.display = "block";
+      } else {
+        bubbleSizeSubpanel.style.display = "none";
+      }
+    }
+  }
+
   function loadPreferencesSettings() {
-    chrome.storage.sync.get(["bubbleEnabled", "categoriesEnabled", "hotkeysEnabled", "groupsEnabled"], (data) => {
+    chrome.storage.sync.get(["bubbleEnabled", "categoriesEnabled", "hotkeysEnabled", "groupsEnabled", "bubbleSize"], (data) => {
       getPremiumStatus().then((status) => {
+        const size = data.bubbleSize || "medium";
+        if (bubbleSizeSelector) {
+          bubbleSizeSelector.querySelectorAll(".size-btn").forEach((btn) => {
+            if (btn.getAttribute("data-size") === size) {
+              btn.classList.add("active");
+            } else {
+              btn.classList.remove("active");
+            }
+          });
+        }
+
         if (status.active) {
-          bubbleToggle.checked = data.bubbleEnabled !== false;
+          const isBubbleEnabled = data.bubbleEnabled !== false;
+          bubbleToggle.checked = isBubbleEnabled;
+          updateBubbleSizeSubpanelVisibility(true, isBubbleEnabled);
           if (categoriesToggle) {
             categoriesToggle.checked = data.categoriesEnabled !== false;
           }
@@ -1347,6 +1373,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           bubbleToggle.checked = false;
+          updateBubbleSizeSubpanelVisibility(false, false);
           if (categoriesToggle) {
             categoriesToggle.checked = false;
           }
@@ -1397,8 +1424,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   bubbleToggle.addEventListener("change", () => {
-    chrome.storage.sync.set({ bubbleEnabled: bubbleToggle.checked });
+    chrome.storage.sync.set({ bubbleEnabled: bubbleToggle.checked }, () => {
+      getPremiumStatus().then((status) => {
+        updateBubbleSizeSubpanelVisibility(status.active, bubbleToggle.checked);
+      });
+    });
   });
+
+  // Bubble size selector click listeners
+  if (bubbleSizeSelector) {
+    bubbleSizeSelector.querySelectorAll(".size-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedSize = btn.getAttribute("data-size");
+        chrome.storage.sync.set({ bubbleSize: selectedSize }, () => {
+          bubbleSizeSelector.querySelectorAll(".size-btn").forEach((b) => {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+        });
+      });
+    });
+  }
 
   if (categoriesToggle) {
     categoriesToggle.addEventListener("change", () => {
@@ -1664,6 +1710,25 @@ document.addEventListener("DOMContentLoaded", () => {
   // Listen for storage changes to keep UI synchronized
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "sync") {
+      if (changes.bubbleSize) {
+        const newSize = changes.bubbleSize.newValue || "medium";
+        if (bubbleSizeSelector) {
+          bubbleSizeSelector.querySelectorAll(".size-btn").forEach((btn) => {
+            if (btn.getAttribute("data-size") === newSize) {
+              btn.classList.add("active");
+            } else {
+              btn.classList.remove("active");
+            }
+          });
+        }
+      }
+      if (changes.bubbleEnabled) {
+        const isEnabled = changes.bubbleEnabled.newValue !== false;
+        bubbleToggle.checked = isEnabled;
+        getPremiumStatus().then((status) => {
+          updateBubbleSizeSubpanelVisibility(status.active, isEnabled);
+        });
+      }
       if (changes.engines || changes.hotkeys || changes.premiumActive || changes.groups || changes.groupsEnabled) {
         loadHotkeys();
         loadGroups();
@@ -1708,7 +1773,8 @@ document.addEventListener("DOMContentLoaded", () => {
           "bubbleEnabled",
           "categoriesEnabled",
           "hotkeysEnabled",
-          "groupsEnabled"
+          "groupsEnabled",
+          "bubbleSize"
         ], () => {
           loadEngines();
           loadPreferencesSettings();
