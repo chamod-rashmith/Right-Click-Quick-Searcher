@@ -90,6 +90,7 @@ flowchart TD
 *Focus: Advanced scripting, proxy capabilities, and collaborative workspaces.*
 
 - [ ] **Search Query Scripting (JS)** `[PLANNED 🔵 - Target Q2 2027]` — Define custom JS helper functions to transform, clean, or enrich selected queries before routing them to the search engine. *(NEW SUGGESTION)*
+- [ ] **PDF Bubble Search (PDF.js)** `[PLANNED 🔵 - Target Q2 2027]` — Integrate a custom PDF viewer using PDF.js to support the floating hover search bubble inside PDF files (bypassing Chrome's built-in PDF viewer limitations). *(NEW SUGGESTION)*
 - [ ] **Private / Incognito Routing** `[PLANNED 🔵 - Target Q3 2027]` — Configure certain engines or search actions to open in Incognito/Private tabs automatically for privacy. *(NEW SUGGESTION)*
 - [ ] **Enterprise Shared Repositories** `[PLANNED 🔵 - Target Q4 2027]` — Enable organizations to host and sync internal custom search engines (Jira, Wiki, Internal Directory) from a central team repository. *(NEW SUGGESTION)*
 
@@ -109,6 +110,7 @@ flowchart TD
 | **Custom Subfolders / Sub-menus**| ❌ (Flat menu only) | Yes | Completed 🟢 |
 | **Multi-Search (Concurrent tabs)**| ❌ | Yes | Completed 🟢 |
 | **Floating Hover Bubble** | ❌ | Yes | Completed 🟢 |
+| **PDF Bubble Search (PDF.js)** | ❌ | Yes | Planned 🔵 |
 | **Custom Hotkeys / Shortcuts** | ❌ | Yes | Completed 🟢 |
 | **Smart Clipboard Searcher** | ❌ | Yes | Planned 🔵 |
 | **Custom CSS Hover Bubble** | ❌ | Yes | Planned 🔵 |
