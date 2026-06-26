@@ -1,0 +1,12 @@
+{
+  "name": "right-click-quick-searcher",
+  "version": "1.0.0",
+  "description": "Highlight text and right-click to search on Wikipedia, MathWorks, MDN, StackOverflow, or custom search engines.",
+  "main": "background/background.js",
+  "scripts": {
+    "test": "node test/unit.test.js && node test/release.test.js",
+    "package": "node scripts/package.js"
+  },
+  "author": "Rashmith C. Pramuditha",
+  "license": "Proprietary"
+}

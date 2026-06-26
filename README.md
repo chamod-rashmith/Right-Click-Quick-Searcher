@@ -82,6 +82,12 @@ The project has been organized into modular folders to keep the code neat, maint
 
 ---
 
+## 🚀 Release & Deployment
+
+For instructions on running tests, packaging the extension for production, and web store submission guidelines, please refer to the [Web Store Release Guide](RELEASE.md).
+
+---
+
 ## 💖 Support
 
 If you find this extension useful and want to support its active development, consider buying me a coffee:
