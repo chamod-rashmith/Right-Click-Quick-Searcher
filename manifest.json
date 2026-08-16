@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Right-Click Quick Searcher",
   "version": "1.0",
-  "description": "Highlight text and right-click to search on Wikipedia, MathWorks, MDN, StackOverflow, or custom search engines.",
+  "description": "Highlight text and right-click to search on Google, Wikipedia, YouTube, DuckDuckGo, or custom search engines.",
   "permissions": [
     "contextMenus",
     "storage"

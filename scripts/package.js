@@ -77,18 +77,34 @@ if (fs.existsSync(privateKeyInPackage)) {
   console.log('  ⚠️ Removed unexpected private.pem from background packaging directory.');
 }
 
-// 5. Package files into a ZIP archive using PowerShell's native Compress-Archive
+// 5. Package files into a ZIP archive using .NET ZipFile APIs via PowerShell to ensure forward slash separators
 console.log('🗜️ Compressing release folder into ZIP...');
 try {
-  // Compress-Archive expects path syntax and -Force to overwrite
-  // Using relative path for simplicity and compatibility in PowerShell command execution
   const relativeTempDir = path.relative(rootDir, packageTempDir).replace(/\\/g, '/');
   const relativeZipFile = path.relative(rootDir, zipFilePath).replace(/\\/g, '/');
-  
-  const cmd = `powershell -Command "Compress-Archive -Path '${relativeTempDir}/*' -DestinationPath '${relativeZipFile}' -Force"`;
-  console.log(`  Running: ${cmd}`);
-  execSync(cmd, { cwd: rootDir, stdio: 'inherit' });
-  
+  const tempPs1Path = path.join(distDir, 'zip.ps1');
+
+  const psScript = `
+$source = "${relativeTempDir}"
+$destination = "${relativeZipFile}"
+[Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') | Out-Null
+[Reflection.Assembly]::LoadWithPartialName('System.IO.Compression.FileSystem') | Out-Null
+if (Test-Path $destination) { Remove-Item $destination }
+$zip = [System.IO.Compression.ZipFile]::Open($destination, [System.IO.Compression.ZipArchiveMode]::Create)
+$sourcePath = (Resolve-Path $source).Path
+$files = Get-ChildItem -Path $source -Recurse -File
+foreach ($file in $files) {
+    $relativePath = $file.FullName.Substring($sourcePath.Length + 1)
+    $zipPath = $relativePath.Replace('\\', '/')
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $zipPath) | Out-Null
+}
+$zip.Dispose()
+`;
+
+  fs.writeFileSync(tempPs1Path, psScript, 'utf8');
+  execSync(`powershell -ExecutionPolicy Bypass -File "${tempPs1Path}"`, { cwd: rootDir, stdio: 'inherit' });
+  fs.unlinkSync(tempPs1Path);
+
   console.log(`🎉 ZIP Archive successfully created at: ${zipFilePath}`);
 } catch (error) {
   console.error('❌ Error during ZIP compression:', error.message);

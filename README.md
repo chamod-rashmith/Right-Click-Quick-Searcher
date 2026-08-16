@@ -9,7 +9,7 @@ It features a beautiful glassmorphic settings dashboard to manage your search en
 ## ✨ Features
 
 - **Double-Click & Search**: Highlight any word or phrase, right-click, and search immediately.
-- **Emoji-Enhanced Context Menu**: High-visibility emoji icons next to search engines in the right-click menu (e.g. 📊 MathWorks, 📖 Wikipedia, 🌐 MDN Web Docs, 💬 Stack Overflow, 🔍 Google).
+- **Emoji-Enhanced Context Menu**: High-visibility emoji icons next to search engines in the right-click menu (e.g. 🔍 Google, 📖 Wikipedia, 🎥 YouTube, 🔎 DuckDuckGo).
 - **Custom Engines**: Add any custom search engine (like YouTube, GitHub, Translate) by simply entering its search URL with a `%s` placeholder.
 - **Auto-Favicon Fetching**: Custom engines automatically fetch and display their respective high-res favicons in the settings dashboard.
 - **Live Sync Settings**: Enabling/disabling or adding/deleting engines updates your context menu instantly across all active browser windows.
@@ -48,7 +48,7 @@ Follow these quick steps to load the extension in Developer Mode:
 ### 1. Instant Searching
 - Select/highlight any text on any webpage.
 - Right-click the highlighted text.
-- Choose your desired engine (e.g. `📊 Search MathWorks for "Content"`).
+- Choose your desired engine (e.g. `🔍 Search Google for "Content"`).
 - The search results will open instantly in a new tab.
 
 ### 2. Managing Engines
