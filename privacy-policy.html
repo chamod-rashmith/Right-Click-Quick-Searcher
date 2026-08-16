@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - Right-Click Quick Searcher</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      color: var(--accent);
+      margin-top: 0;
+      font-size: 28px;
+    }
+    h2 {
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-top: 28px;
+      font-size: 20px;
+    }
+    p, li {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    footer {
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">Privacy Policy</div>
+    <h1>Right-Click Quick Searcher</h1>
+    <p><strong>Effective Date:</strong> August 17, 2026</p>
+    <p>Your privacy is of the utmost importance to us. This Privacy Policy outlines how <strong>Right-Click Quick Searcher</strong> operates with respect to user data and browsing privacy.</p>
+
+    <h2>1. Zero Data Collection & Zero Telemetry</h2>
+    <p>Right-Click Quick Searcher is built with a strict <strong>Privacy-First & Offline-First</strong> philosophy:</p>
+    <ul>
+      <li>We do <strong>not</strong> collect, track, or harvest any personally identifiable information (PII).</li>
+      <li>We do <strong>not</strong> track your browsing history or keystrokes.</li>
+      <li>We do <strong>not</strong> use third-party analytics, tracking pixels, or telemetry services.</li>
+      <li>We do <strong>not</strong> sell or transfer user data to any third party.</li>
+    </ul>
+
+    <h2>2. Local Storage & Preferences</h2>
+    <p>All data created by the extension (including custom search engine configurations, categories, search groups, bubble size settings, and recent search logs) is stored <strong>strictly locally</strong> on your machine via Chrome's native <code>chrome.storage.sync</code> and <code>chrome.storage.local</code> APIs.</p>
+    <p>Search history logs are stored purely for user inspection in the extension popup and never leave your local browser instance.</p>
+
+    <h2>3. Permissions Use</h2>
+    <ul>
+      <li><code>contextMenus</code>: Used solely to create right-click search options for highlighted text.</li>
+      <li><code>storage</code>: Used to save your custom search engines and UI preferences.</li>
+      <li><code>content_scripts</code>: Used to detect text selection on web pages to render the optional floating quick-search bubble and listen for selection hotkeys.</li>
+    </ul>
+
+    <h2>4. Third-Party Search Engines</h2>
+    <p>When you select text and trigger a search on a third-party engine (such as Google, Wikipedia, or YouTube), you will be directed to that engine's search URL in a new tab. Your interaction with those search engines is governed by their respective privacy policies.</p>
+
+    <h2>5. Contact & Support</h2>
+    <p>If you have any questions regarding this Privacy Policy, feel free to contact the developer via GitHub: <br>
+    <a href="https://github.com/chamod-rashmith/Right-Click-Quick-Searcher" style="color: var(--accent);" target="_blank">https://github.com/chamod-rashmith/Right-Click-Quick-Searcher</a></p>
+
+    <footer>
+      &copy; 2026 Right-Click Quick Searcher. All rights reserved.
+    </footer>
+  </div>
+</body>
+</html>
