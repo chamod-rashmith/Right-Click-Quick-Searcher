@@ -4,9 +4,8 @@ const { execSync } = require('child_process');
 
 const rootDir = path.join(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
-const packageTempDir = path.join(distDir, 'package');
-const zipFileName = 'right-click-quick-searcher-v1.0.zip';
-const zipFilePath = path.join(distDir, zipFileName);
+const rawManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+const version = rawManifest.version || '1.0';
 
 // Helper to copy directory recursively
 function copyFolderRecursiveSync(source, target) {
@@ -25,64 +24,10 @@ function copyFolderRecursiveSync(source, target) {
   });
 }
 
-console.log('📦 Starting packaging process...');
-
-// 1. Clean and recreate dist directories
-if (fs.existsSync(distDir)) {
-  console.log('🧹 Cleaning existing dist/ folder...');
-  fs.rmSync(distDir, { recursive: true, force: true });
-}
-fs.mkdirSync(distDir, { recursive: true });
-fs.mkdirSync(packageTempDir, { recursive: true });
-
-// 2. Define files and directories to copy for release
-const releaseItems = [
-  { type: 'file', src: 'manifest.json', dest: 'manifest.json' },
-  { type: 'file', src: 'LICENSE', dest: 'LICENSE' },
-  { type: 'dir', src: 'background', dest: 'background' },
-  { type: 'dir', src: 'content', dest: 'content' },
-  { type: 'dir', src: 'popup', dest: 'popup' },
-  { type: 'dir', src: 'icons', dest: 'icons' }
-];
-
-// 3. Copy items
-console.log('📁 Copying release files...');
-releaseItems.forEach((item) => {
-  const srcPath = path.join(rootDir, item.src);
-  const destPath = path.join(packageTempDir, item.dest);
-  
-  if (fs.existsSync(srcPath)) {
-    if (item.type === 'file') {
-      fs.copyFileSync(srcPath, destPath);
-      console.log(`  Copying file: ${item.src}`);
-    } else if (item.type === 'dir') {
-      copyFolderRecursiveSync(srcPath, destPath);
-      console.log(`  Copying directory: ${item.src}`);
-    }
-  } else {
-    console.warn(`  ⚠️ Warning: Release item not found: ${item.src}`);
-  }
-});
-
-// 4. Double check that no developer key files exist in the release folder
-const licenseKeyInPackage = path.join(packageTempDir, 'license.key');
-if (fs.existsSync(licenseKeyInPackage)) {
-  fs.unlinkSync(licenseKeyInPackage);
-  console.log('  ⚠️ Removed unexpected license.key from packaging directory.');
-}
-
-const privateKeyInPackage = path.join(packageTempDir, 'background/private.pem');
-if (fs.existsSync(privateKeyInPackage)) {
-  fs.unlinkSync(privateKeyInPackage);
-  console.log('  ⚠️ Removed unexpected private.pem from background packaging directory.');
-}
-
-// 5. Package files into a ZIP archive using .NET ZipFile APIs via PowerShell to ensure forward slash separators
-console.log('🗜️ Compressing release folder into ZIP...');
-try {
-  const relativeTempDir = path.relative(rootDir, packageTempDir).replace(/\\/g, '/');
+function createZip(sourceDir, zipFilePath) {
+  const relativeTempDir = path.relative(rootDir, sourceDir).replace(/\\/g, '/');
   const relativeZipFile = path.relative(rootDir, zipFilePath).replace(/\\/g, '/');
-  const tempPs1Path = path.join(distDir, 'zip.ps1');
+  const tempPs1Path = path.join(distDir, `zip_${Date.now()}_${Math.random().toString(36).substring(7)}.ps1`);
 
   const psScript = `
 $source = "${relativeTempDir}"
@@ -104,15 +49,106 @@ $zip.Dispose()
   fs.writeFileSync(tempPs1Path, psScript, 'utf8');
   execSync(`powershell -ExecutionPolicy Bypass -File "${tempPs1Path}"`, { cwd: rootDir, stdio: 'inherit' });
   fs.unlinkSync(tempPs1Path);
-
-  console.log(`🎉 ZIP Archive successfully created at: ${zipFilePath}`);
-} catch (error) {
-  console.error('❌ Error during ZIP compression:', error.message);
-  process.exit(1);
 }
 
-// 6. Clean up temporary directory
-console.log('🧹 Cleaning up temporary files...');
-fs.rmSync(packageTempDir, { recursive: true, force: true });
+function packageForTarget(target) {
+  console.log(`\n📦 Packaging for target: [${target.toUpperCase()}]...`);
+  const packageTempDir = path.join(distDir, `package_${target}`);
+  if (fs.existsSync(packageTempDir)) {
+    fs.rmSync(packageTempDir, { recursive: true, force: true });
+  }
+  fs.mkdirSync(packageTempDir, { recursive: true });
 
-console.log('🚀 Build packaging completed successfully!');
+  const releaseItems = [
+    { type: 'file', src: 'LICENSE', dest: 'LICENSE' },
+    { type: 'dir', src: 'background', dest: 'background' },
+    { type: 'dir', src: 'content', dest: 'content' },
+    { type: 'dir', src: 'popup', dest: 'popup' },
+    { type: 'dir', src: 'icons', dest: 'icons' }
+  ];
+
+  releaseItems.forEach((item) => {
+    const srcPath = path.join(rootDir, item.src);
+    const destPath = path.join(packageTempDir, item.dest);
+    if (fs.existsSync(srcPath)) {
+      if (item.type === 'file') {
+        fs.copyFileSync(srcPath, destPath);
+      } else if (item.type === 'dir') {
+        copyFolderRecursiveSync(srcPath, destPath);
+      }
+    }
+  });
+
+  // Remove dev key files if present
+  const licenseKeyInPackage = path.join(packageTempDir, 'license.key');
+  if (fs.existsSync(licenseKeyInPackage)) fs.unlinkSync(licenseKeyInPackage);
+  const privateKeyInPackage = path.join(packageTempDir, 'background/private.pem');
+  if (fs.existsSync(privateKeyInPackage)) fs.unlinkSync(privateKeyInPackage);
+
+  // Customize manifest according to browser target
+  const targetManifest = JSON.parse(JSON.stringify(rawManifest));
+
+  if (target === 'firefox') {
+    // Firefox MV3 uses background.scripts
+    targetManifest.background = {
+      scripts: ['background/background.js']
+    };
+    // Ensure gecko ID exists
+    targetManifest.browser_specific_settings = targetManifest.browser_specific_settings || {
+      gecko: {
+        id: "right-click-quick-searcher@chamod.dev",
+        strict_min_version: "109.0"
+      }
+    };
+  } else {
+    // Chrome MV3 uses service_worker and removes gecko settings
+    targetManifest.background = {
+      service_worker: 'background/background.js'
+    };
+    delete targetManifest.browser_specific_settings;
+  }
+
+  fs.writeFileSync(
+    path.join(packageTempDir, 'manifest.json'),
+    JSON.stringify(targetManifest, null, 2),
+    'utf8'
+  );
+
+  const targetZipName = `right-click-quick-searcher-${target}-v${version}.zip`;
+  const targetZipPath = path.join(distDir, targetZipName);
+
+  createZip(packageTempDir, targetZipPath);
+  console.log(`🎉 [${target.toUpperCase()}] ZIP created: ${targetZipPath}`);
+
+  // If chrome, also create default filename
+  if (target === 'chrome') {
+    const defaultZipPath = path.join(distDir, `right-click-quick-searcher-v${version}.zip`);
+    fs.copyFileSync(targetZipPath, defaultZipPath);
+    console.log(`🎉 Default ZIP created: ${defaultZipPath}`);
+  }
+
+  // Cleanup temp dir
+  fs.rmSync(packageTempDir, { recursive: true, force: true });
+}
+
+// Main execution
+const arg = (process.argv[2] || 'all').toLowerCase();
+
+if (!fs.existsSync(distDir)) {
+  fs.mkdirSync(distDir, { recursive: true });
+} else if (arg === 'all') {
+  console.log('🧹 Cleaning existing dist/ folder...');
+  fs.rmSync(distDir, { recursive: true, force: true });
+  fs.mkdirSync(distDir, { recursive: true });
+}
+
+if (arg === 'chrome') {
+  packageForTarget('chrome');
+} else if (arg === 'firefox') {
+  packageForTarget('firefox');
+} else {
+  packageForTarget('chrome');
+  packageForTarget('firefox');
+}
+
+console.log('\n🚀 All packaging builds completed successfully!');
