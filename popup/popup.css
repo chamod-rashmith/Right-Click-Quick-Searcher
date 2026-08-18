@@ -762,7 +762,7 @@ input:checked + .slider:before {
   display: flex;
 }
 
-/* --- Drag & Drop Reordering Styles --- */
+/* --- Reordering Controls (Drag & Drop + Up/Down Buttons) --- */
 .engine-item {
   position: relative;
 }
@@ -774,27 +774,80 @@ input:checked + .slider:before {
   cursor: grabbing;
 }
 
+.engine-reorder-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
 .drag-handle {
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-tip);
-  margin-right: 4px;
   cursor: grab;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
   flex-shrink: 0;
   padding: 4px 2px;
   border-radius: var(--radius-sm);
 }
 
 .drag-handle:hover {
-  color: var(--text-sub);
-  background-color: #f1f5f9;
+  color: var(--primary);
+  background-color: var(--primary-glow);
 }
 
 .drag-handle svg {
   width: 12px;
   height: 12px;
+}
+
+.reorder-arrow-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-move-arrow {
+  background: transparent;
+  border: none;
+  padding: 1px 2px;
+  cursor: pointer;
+  color: var(--text-tip);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  line-height: 1;
+  width: 16px;
+  height: 11px;
+}
+
+.btn-move-arrow svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+
+.btn-move-arrow:hover:not(:disabled) {
+  color: var(--primary);
+  background-color: var(--primary-glow);
+  transform: scale(1.15);
+}
+
+.btn-move-arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-move-arrow:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* --- Recommended Presets Library --- */

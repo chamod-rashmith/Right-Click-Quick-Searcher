@@ -52,7 +52,7 @@ function renderEngines(engines, isPremiumActive) {
     return;
   }
 
-  engines.forEach((engine) => {
+  engines.forEach((engine, index) => {
     const item = document.createElement("div");
     item.className = "engine-item animate-fade-in";
     item.setAttribute("draggable", "true");
@@ -64,6 +64,10 @@ function renderEngines(engines, isPremiumActive) {
     // Build HTML structure
     const mainDiv = document.createElement("div");
     mainDiv.className = "engine-main";
+
+    // Reorder Controls (Drag Handle + Up / Down Arrow Buttons)
+    const reorderControls = document.createElement("div");
+    reorderControls.className = "engine-reorder-controls";
 
     // Drag Handle (⋮⋮ grid)
     const dragHandle = document.createElement("div");
@@ -79,7 +83,59 @@ function renderEngines(engines, isPremiumActive) {
         <circle cx="15" cy="19" r="1.5"></circle>
       </svg>
     `;
-    mainDiv.appendChild(dragHandle);
+
+    // Up / Down Button Group
+    const arrowGroup = document.createElement("div");
+    arrowGroup.className = "reorder-arrow-group";
+
+    const moveUpBtn = document.createElement("button");
+    moveUpBtn.type = "button";
+    moveUpBtn.className = "btn-move-arrow btn-move-up";
+    moveUpBtn.title = "Move up";
+    moveUpBtn.setAttribute("aria-label", "Move engine up");
+    moveUpBtn.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    `;
+    if (index === 0) {
+      moveUpBtn.disabled = true;
+    } else {
+      moveUpBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+      moveUpBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        moveEngine(engine.id, -1);
+      });
+    }
+
+    const moveDownBtn = document.createElement("button");
+    moveDownBtn.type = "button";
+    moveDownBtn.className = "btn-move-arrow btn-move-down";
+    moveDownBtn.title = "Move down";
+    moveDownBtn.setAttribute("aria-label", "Move engine down");
+    moveDownBtn.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    `;
+    if (index === engines.length - 1) {
+      moveDownBtn.disabled = true;
+    } else {
+      moveDownBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+      moveDownBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        moveEngine(engine.id, 1);
+      });
+    }
+
+    arrowGroup.appendChild(moveUpBtn);
+    arrowGroup.appendChild(moveDownBtn);
+
+    reorderControls.appendChild(dragHandle);
+    reorderControls.appendChild(arrowGroup);
+    mainDiv.appendChild(reorderControls);
 
     // Extract domain for favicon fetching
     let faviconUrl = "https://www.google.com/s2/favicons?domain=google.com&sz=32";
@@ -287,6 +343,29 @@ function renderEngines(engines, isPremiumActive) {
   });
 
   renderPresets(engines);
+}
+
+// --- Reordering: Button-Based Move & Drag-and-Drop ---
+function moveEngine(id, direction) {
+  chrome.storage.sync.get("engines", (data) => {
+    const engines = data.engines || DEFAULT_ENGINES;
+    const index = engines.findIndex((e) => e.id === id);
+    if (index === -1) return;
+
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= engines.length) return;
+
+    const updated = [...engines];
+    const temp = updated[index];
+    updated[index] = updated[newIndex];
+    updated[newIndex] = temp;
+
+    chrome.storage.sync.set({ engines: updated }, () => {
+      getPremiumStatus().then((status) => {
+        renderEngines(updated, status.active);
+      });
+    });
+  });
 }
 
 // --- HTML5 Drag & Drop Reordering ---

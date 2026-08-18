@@ -241,3 +241,72 @@ test('Premium - verifyLicenseFile', async (t) => {
   const tamperedResult = await verifyLicenseFile(tamperedContent);
   assert.strictEqual(tamperedResult.isValid, false, "Tampered license must fail verification");
 });
+
+test('Engines - moveEngine reorders engines up and down', async (t) => {
+  const constantsCode = fs.readFileSync(path.join(__dirname, '../popup/constants.js'), 'utf8');
+  const enginesCode = fs.readFileSync(path.join(__dirname, '../popup/engines.js'), 'utf8');
+  const chromeMock = createChromeMock();
+
+  // Seed storage with 3 test engines
+  chromeMock.storage.sync.data = {
+    engines: [
+      { id: "e1", name: "Engine 1" },
+      { id: "e2", name: "Engine 2" },
+      { id: "e3", name: "Engine 3" }
+    ]
+  };
+
+  const sandbox = {
+    chrome: chromeMock,
+    console: console,
+    document: {
+      addEventListener: () => {},
+      getElementById: () => null,
+      createElement: () => ({ setAttribute: () => {}, appendChild: () => {}, addEventListener: () => {} }),
+      querySelector: () => null,
+      querySelectorAll: () => []
+    },
+    getPremiumStatus: async () => ({ active: false }),
+    renderEngines: () => {},
+    renderPresets: () => {}
+  };
+  const context = vm.createContext(sandbox);
+  vm.runInContext(constantsCode, context);
+  vm.runInContext(enginesCode, context);
+
+  const moveEngine = context.moveEngine;
+
+  const getIds = () => chromeMock.storage.sync.data.engines.map(e => String(e.id));
+
+  // Move "e2" up (-1) -> should become [e2, e1, e3]
+  moveEngine("e2", -1);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(getIds())),
+    ["e2", "e1", "e3"],
+    "e2 should have swapped with e1 when moving up"
+  );
+
+  // Move "e2" up again (-1) -> it is now at index 0, so should not change
+  moveEngine("e2", -1);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(getIds())),
+    ["e2", "e1", "e3"],
+    "e2 at index 0 should not move further up"
+  );
+
+  // Move "e2" down (+1) -> should become [e1, e2, e3]
+  moveEngine("e2", 1);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(getIds())),
+    ["e1", "e2", "e3"],
+    "e2 should have moved down to index 1"
+  );
+
+  // Move "e3" down (+1) -> it is at the bottom, so should not change
+  moveEngine("e3", 1);
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(getIds())),
+    ["e1", "e2", "e3"],
+    "e3 at the bottom should not move further down"
+  );
+});
