@@ -33,8 +33,7 @@ Highlight any text on any webpage and instantly search across your favorite sear
 • Right-click any highlighted word or sentence to search immediately in a new tab.
 
 ⚙️ Unlimited Custom Search Engines:
-• Add your own search providers, documentation hubs, or internal tools (e.g., GitHub, Stack Overflow, Reddit, MDN, Amazon).
-• Full URL template support (using %s parameter).
+• Add your own search providers, documentation hubs, or internal tools using %s URL templates.
 • Enable, disable, or delete search engines at any time.
 
 🛡️ Privacy First & 100% Offline Capable:
