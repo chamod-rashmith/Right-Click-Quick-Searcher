@@ -17,7 +17,7 @@
         <img class="brand-icon" src="../icons/icon32.png" alt="Quick Searcher">
         <h1>Quick Searcher</h1>
       </div>
-      <span class="badge" id="app-badge">Lite V1.0</span>
+      <span class="badge premium-active" id="app-badge">v1.1 ✨</span>
     </header>
 
     <nav class="tabs-nav">
@@ -35,7 +35,7 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        Groups <span class="premium-badge-pill">Pro</span>
+        Groups
       </button>
       <button class="tab-btn" data-tab="history">
         <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +83,7 @@
               <span class="input-tip">Use <code>%s</code> where the highlighted text should be inserted.</span>
             </div>
             <div class="input-group" id="category-input-group">
-              <label for="engine-category">Category (Optional) <span class="premium-badge-pill">Pro</span></label>
+              <label for="engine-category">Category (Optional)</label>
               <input type="text" id="engine-category" placeholder="e.g. Documentation" autocomplete="off">
             </div>
             <button type="submit" class="btn-submit">
@@ -99,16 +99,8 @@
 
       <!-- Groups Tab Panel -->
       <div class="tab-panel" id="panel-groups">
-        <!-- Locked State for Lite Users -->
-        <div id="groups-locked-state" class="groups-premium-locked animate-fade-in" style="display: none;">
-          <span class="locked-icon">💎</span>
-          <h3>Unlock Multi-Search Groups</h3>
-          <p>Create custom Search Groups to search across multiple engines simultaneously in separate tabs with a single click!</p>
-          <button id="btn-unlock-groups-action" class="btn-unlock-groups">Unlock Premium</button>
-        </div>
-
-        <!-- Active State for Premium Users -->
-        <div id="groups-active-state" style="display: none; flex-direction: column; gap: 16px;">
+        <!-- Search Groups are Free and Unlocked for All Users in v1.1 -->
+        <div id="groups-active-state" style="display: flex; flex-direction: column; gap: 16px;">
           <section class="groups-section">
             <h2>Your Search Groups</h2>
             <div id="groups-list" class="groups-list">
@@ -278,11 +270,11 @@
           <div class="preference-card">
             <div class="preference-item">
               <div class="preference-info">
-                <span class="preference-title">Inline Hover Search Bubble <span class="premium-badge-pill">Premium</span></span>
+                <span class="preference-title">Inline Hover Search Bubble</span>
                 <p class="preference-desc">Display a floating search widget above highlighted text</p>
               </div>
               <label class="switch" id="bubble-switch-container">
-                <input type="checkbox" id="bubble-enabled-toggle" disabled>
+                <input type="checkbox" id="bubble-enabled-toggle">
                 <span class="slider"></span>
               </label>
             </div>
@@ -301,11 +293,11 @@
           <div class="preference-card">
             <div class="preference-item">
               <div class="preference-info">
-                <span class="preference-title">Group Context Menus <span class="premium-badge-pill">Premium</span></span>
+                <span class="preference-title">Group Context Menus</span>
                 <p class="preference-desc">Group search engines into sub-menus based on categories</p>
               </div>
               <label class="switch" id="categories-switch-container">
-                <input type="checkbox" id="categories-enabled-toggle" disabled>
+                <input type="checkbox" id="categories-enabled-toggle">
                 <span class="slider"></span>
               </label>
             </div>
@@ -313,11 +305,11 @@
           <div class="preference-card">
             <div class="preference-item">
               <div class="preference-info">
-                <span class="preference-title">Multi-Search Groups <span class="premium-badge-pill">Premium</span></span>
+                <span class="preference-title">Multi-Search Groups</span>
                 <p class="preference-desc">Display search groups in the right-click menu</p>
               </div>
               <label class="switch" id="groups-switch-container">
-                <input type="checkbox" id="groups-enabled-toggle" disabled>
+                <input type="checkbox" id="groups-enabled-toggle">
                 <span class="slider"></span>
               </label>
             </div>
@@ -325,11 +317,11 @@
           <div class="preference-card">
             <div class="preference-item">
               <div class="preference-info">
-                <span class="preference-title">Custom Keyboard Shortcuts <span class="premium-badge-pill">Premium</span></span>
+                <span class="preference-title">Custom Keyboard Shortcuts</span>
                 <p class="preference-desc">Search highlighted text instantly using custom combinations</p>
               </div>
               <label class="switch" id="hotkeys-switch-container">
-                <input type="checkbox" id="hotkeys-enabled-toggle" disabled>
+                <input type="checkbox" id="hotkeys-enabled-toggle">
                 <span class="slider"></span>
               </label>
             </div>
@@ -337,7 +329,7 @@
         </section>
 
         <section class="preferences-section" id="hotkeys-section">
-          <h2>⌨️ Custom Hotkeys <span class="premium-badge-pill">Premium</span></h2>
+          <h2>⌨️ Custom Hotkeys</h2>
           <div class="preference-card" id="hotkeys-card">
             <div class="hotkeys-container">
               <div id="hotkeys-list" class="hotkeys-list">
@@ -351,7 +343,7 @@
         </section>
 
         <section class="premium-section" id="premium-activation-card">
-          <h2>💎 Premium Access</h2>
+          <h2>💎 Pro Features (Unlocked)</h2>
           <div class="premium-card" id="premium-card-body">
             <!-- Dynamically populated in premium.js / popup.js -->
           </div>

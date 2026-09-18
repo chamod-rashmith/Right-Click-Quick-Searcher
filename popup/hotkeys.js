@@ -12,7 +12,7 @@ function loadHotkeys() {
   });
 }
 
-function renderHotkeys(engines, hotkeys, isPremiumActive) {
+function renderHotkeys(engines, hotkeys, isPremiumActive = true) {
   const hotkeysList = document.getElementById("hotkeys-list");
   if (!hotkeysList) return;
   hotkeysList.innerHTML = "";
@@ -26,11 +26,7 @@ function renderHotkeys(engines, hotkeys, isPremiumActive) {
 
   const container = document.querySelector(".hotkeys-container");
   if (container) {
-    if (isPremiumActive) {
-      container.classList.remove("disabled");
-    } else {
-      container.classList.add("disabled");
-    }
+    container.classList.remove("disabled");
   }
 
   enabledEngines.forEach((engine) => {
@@ -75,22 +71,17 @@ function renderHotkeys(engines, hotkeys, isPremiumActive) {
       input.value = hotkey.display;
     }
 
-    if (!isPremiumActive) {
-      input.setAttribute("disabled", "true");
-    }
-
     const clearBtn = document.createElement("button");
     clearBtn.className = "btn-clear-hotkey";
     clearBtn.setAttribute("data-id", engine.id);
     clearBtn.innerHTML = "×";
     clearBtn.title = "Clear hotkey";
-    if (!isPremiumActive || !hotkey) {
+    if (!hotkey) {
       clearBtn.style.display = "none";
     }
 
     // Recording logic
     input.addEventListener("focus", () => {
-      if (!isPremiumActive) return;
       input.classList.add("recording");
       input.value = "Press keys...";
     });
@@ -106,7 +97,6 @@ function renderHotkeys(engines, hotkeys, isPremiumActive) {
     });
 
     input.addEventListener("keydown", (e) => {
-      if (!isPremiumActive) return;
       e.preventDefault();
       e.stopPropagation();
 

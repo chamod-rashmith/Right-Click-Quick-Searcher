@@ -10,9 +10,9 @@ const DEFAULT_ENGINES = [
   { id: "duckduckgo", name: "DuckDuckGo", url: "https://duckduckgo.com/?q=%s", enabled: true, isDefault: true }
 ];
 
-let isPremium = false;
-let isBubbleEnabled = false;
-let isHotkeysEnabled = false;
+let isPremium = true; // All features unlocked for free in v1.1
+let isBubbleEnabled = true;
+let isHotkeysEnabled = true;
 let hotkeys = {};
 let engines = [];
 let bubbleSize = "medium";
@@ -65,7 +65,7 @@ function loadSettingsAndInitialize() {
   try {
     chrome.storage.sync.get(["premiumActive", "bubbleEnabled", "hotkeysEnabled", "hotkeys", "engines", "bubbleSize"], (data) => {
       if (chrome.runtime.lastError) return;
-      isPremium = !!data.premiumActive;
+      isPremium = true; // All features unlocked for free in v1.1
       isBubbleEnabled = data.bubbleEnabled !== false;
       isHotkeysEnabled = data.hotkeysEnabled !== false;
       hotkeys = data.hotkeys || {};
@@ -85,9 +85,7 @@ try {
       return;
     }
     if (areaName === "sync") {
-      if (changes.premiumActive) {
-        isPremium = !!changes.premiumActive.newValue;
-      }
+      isPremium = true;
       if (changes.bubbleEnabled) {
         isBubbleEnabled = changes.bubbleEnabled.newValue !== false;
       }
@@ -148,8 +146,8 @@ function handleMouseUp(e) {
     cleanupListeners();
     return;
   }
-  // Gatekeep feature for Premium Users only
-  if (!isPremium || !isBubbleEnabled) {
+  // Check if bubble is enabled
+  if (!isBubbleEnabled) {
     return;
   }
   
@@ -629,7 +627,7 @@ function handleKeyDown(e) {
     cleanupListeners();
     return;
   }
-  if (!isPremium || !isHotkeysEnabled) return;
+  if (!isHotkeysEnabled) return;
 
   // Verify that text selection exists and is not empty
   const selection = window.getSelection();

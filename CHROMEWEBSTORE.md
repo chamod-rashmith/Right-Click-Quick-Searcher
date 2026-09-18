@@ -9,8 +9,8 @@
 | Field | Value | Notes |
 | :--- | :--- | :--- |
 | **Extension Name** | `Right-Click Quick Searcher` | Max 45 characters. |
-| **Short Description** | `Highlight text and right-click to search on Google, Wikipedia, YouTube, DuckDuckGo, or custom search engines.` | Max 132 characters (Current: 119 chars). |
-| **Current Version** | `1.0` | Matches `manifest.json`. |
+| **Short Description** | `Highlight text and right-click to search across your favorite or custom search engines instantly.` | Max 132 characters (Current: 89 chars). |
+| **Current Version** | `1.1` | Matches `manifest.json`. |
 | **Category** | `Productivity` / `Search Tools` | Chrome Web Store Category. |
 | **Default Language** | `English` | |
 | **Privacy Policy Live URL** | `https://chamod-rashmith.github.io/Right-Click-Quick-Searcher/privacy-policy.html` *(or your hosted GitHub Pages URL)* | Required by Chrome Web Store. |
@@ -26,23 +26,16 @@
 Highlight any text on any webpage and instantly search across your favorite search engines via the context menu, customizable hotkeys, or an ultra-sleek floating hover bubble.
 
 ━━━━━━━━━━━━━━━━━━━━━
-🌟 KEY FEATURES
+🌟 KEY FEATURES (100% FREE)
 ━━━━━━━━━━━━━━━━━━━━━
 🔍 Instant Context Menu Searches:
-• Pre-configured with Google, Wikipedia, YouTube, and DuckDuckGo.
+• Pre-configured with popular search engines ready out of the box.
 • Right-click any highlighted word or sentence to search immediately in a new tab.
 
 ⚙️ Unlimited Custom Search Engines:
 • Add your own search providers, documentation hubs, or internal tools using %s URL templates.
 • Enable, disable, or delete search engines at any time.
 
-🛡️ Privacy First & 100% Offline Capable:
-• Zero tracking, zero telemetry, and zero third-party analytics.
-• All custom configurations and search history remain strictly on your local machine / Chrome Sync.
-
-━━━━━━━━━━━━━━━━━━━━━
-💎 PRO / POWER-USER FEATURES
-━━━━━━━━━━━━━━━━━━━━━
 ✨ Floating Quick-Search Bubble:
 • A sleek, glassmorphic search widget that appears directly above your highlighted text.
 • One-click search without opening the context menu.
@@ -57,6 +50,10 @@ Highlight any text on any webpage and instantly search across your favorite sear
 
 📊 Search History & Quick Analytics:
 • View recent searches, copy queries, or re-run searches instantly with local timestamp tracking.
+
+🛡️ Privacy First & 100% Offline Capable:
+• Zero tracking, zero telemetry, and zero third-party analytics.
+• All custom configurations and search history remain strictly on your local machine / Chrome Sync.
 
 ━━━━━━━━━━━━━━━━━━━━━
 🔒 PERMISSIONS & PRIVACY
@@ -114,5 +111,15 @@ Build command:
 ```bash
 npm run package
 ```
-* **Output Archive**: `dist/right-click-quick-searcher-v1.0.zip`
+* **Output Archive**: `dist/right-click-quick-searcher-v1.1.zip`
 * **Verified Exclusions**: Developer scripts (`scripts/`), private keys (`scripts/private.pem`), digital product files (`license.key`), tests (`test/`), `.git/`, and `.gitignore` are excluded from the final ZIP archive.
+
+---
+
+## 7. Version History
+
+| Version | Date | Changes Summary |
+| :--- | :--- | :--- |
+| `1.1` | September 2026 | Unlocked all Pro features for free (Multi-Search Groups, Inline Hover Search Bubble, Hotkeys, Categories). Upgraded UI, streamlined options, and updated packaging. |
+| `1.0` | August 2026 | Initial public release with search engine manager, context menus, and offline license verification. |
+

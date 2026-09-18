@@ -100,142 +100,74 @@ function checkAndRenderPremiumStatus() {
     const groupsSwitchContainer = document.getElementById("groups-switch-container");
     const engineCategoryInput = document.getElementById("engine-category");
     const categoryInputGroup = document.getElementById("category-input-group");
-    const groupsLockedState = document.getElementById("groups-locked-state");
     const groupsActiveState = document.getElementById("groups-active-state");
 
-    if (status.active) {
-      // UI is Premium Active
-      if (appBadge) {
-        appBadge.textContent = "Premium ✨";
-        appBadge.classList.add("premium-active");
-      }
-      
-      // Configure Bubble Toggle
-      if (bubbleToggle) {
-        bubbleToggle.removeAttribute("disabled");
-      }
-      if (bubbleSwitchContainer) {
-        bubbleSwitchContainer.removeAttribute("title");
-        bubbleSwitchContainer.style.cursor = "pointer";
-      }
-
-      // Configure Categories Toggle
-      if (categoriesToggle) {
-        categoriesToggle.removeAttribute("disabled");
-      }
-      if (categoriesSwitchContainer) {
-        categoriesSwitchContainer.removeAttribute("title");
-        categoriesSwitchContainer.style.cursor = "pointer";
-      }
-
-      // Configure Hotkeys Toggle
-      if (hotkeysToggle) {
-        hotkeysToggle.removeAttribute("disabled");
-      }
-      if (hotkeysSwitchContainer) {
-        hotkeysSwitchContainer.removeAttribute("title");
-        hotkeysSwitchContainer.style.cursor = "pointer";
-      }
-
-      // Configure Groups Toggle
-      if (groupsToggle) {
-        groupsToggle.removeAttribute("disabled");
-      }
-      if (groupsSwitchContainer) {
-        groupsSwitchContainer.removeAttribute("title");
-        groupsSwitchContainer.style.cursor = "pointer";
-      }
-
-      // Configure Category Add Input
-      if (engineCategoryInput) {
-        engineCategoryInput.removeAttribute("disabled");
-        engineCategoryInput.placeholder = "e.g. Documentation";
-      }
-      if (categoryInputGroup) {
-        categoryInputGroup.removeAttribute("title");
-        categoryInputGroup.style.cursor = "default";
-      }
-
-      // Configure Groups Tab View
-      if (groupsLockedState) groupsLockedState.style.display = "none";
-      if (groupsActiveState) groupsActiveState.style.display = "flex";
-      
-      // Render Premium Card in active state
-      renderPremiumActiveCard(status);
-    } else {
-      // UI is Lite (non-premium)
-      if (appBadge) {
-        appBadge.textContent = "Lite V1.0";
-        appBadge.classList.remove("premium-active");
-      }
-      
-      // Disable Bubble Toggle
-      if (bubbleToggle) {
-        bubbleToggle.setAttribute("disabled", "true");
-        bubbleToggle.checked = false;
-      }
-      if (bubbleSwitchContainer) {
-        bubbleSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
-        bubbleSwitchContainer.style.cursor = "not-allowed";
-      }
-
-      // Disable Categories Toggle
-      if (categoriesToggle) {
-        categoriesToggle.setAttribute("disabled", "true");
-        categoriesToggle.checked = false;
-      }
-      if (categoriesSwitchContainer) {
-        categoriesSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
-        categoriesSwitchContainer.style.cursor = "not-allowed";
-      }
-
-      // Disable Hotkeys Toggle
-      if (hotkeysToggle) {
-        hotkeysToggle.setAttribute("disabled", "true");
-        hotkeysToggle.checked = false;
-      }
-      if (hotkeysSwitchContainer) {
-        hotkeysSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
-        hotkeysSwitchContainer.style.cursor = "not-allowed";
-      }
-
-      // Disable Groups Toggle
-      if (groupsToggle) {
-        groupsToggle.setAttribute("disabled", "true");
-        groupsToggle.checked = false;
-      }
-      if (groupsSwitchContainer) {
-        groupsSwitchContainer.setAttribute("title", "Activate Premium to enable this feature");
-        groupsSwitchContainer.style.cursor = "not-allowed";
-      }
-
-      // Disable Category Add Input
-      if (engineCategoryInput) {
-        engineCategoryInput.setAttribute("disabled", "true");
-        engineCategoryInput.placeholder = "Upgrade to unlock categories";
-        engineCategoryInput.value = "";
-      }
-      if (categoryInputGroup) {
-        categoryInputGroup.setAttribute("title", "Activate Premium to group search engines");
-        categoryInputGroup.style.cursor = "not-allowed";
-      }
-
-      // Configure Groups Tab View
-      if (groupsLockedState) groupsLockedState.style.display = "flex";
-      if (groupsActiveState) groupsActiveState.style.display = "none";
-      
-      // Render Premium Form
-      renderPremiumFormCard();
+    // All features unlocked for free in v1.1
+    if (appBadge) {
+      appBadge.textContent = "v1.1 ✨";
+      appBadge.classList.add("premium-active");
+    }
+    
+    // Configure Bubble Toggle
+    if (bubbleToggle) {
+      bubbleToggle.removeAttribute("disabled");
+    }
+    if (bubbleSwitchContainer) {
+      bubbleSwitchContainer.removeAttribute("title");
+      bubbleSwitchContainer.style.cursor = "pointer";
     }
 
-    // Also reload engines, hotkeys, and groups to reflect the updated premium lock status
+    // Configure Categories Toggle
+    if (categoriesToggle) {
+      categoriesToggle.removeAttribute("disabled");
+    }
+    if (categoriesSwitchContainer) {
+      categoriesSwitchContainer.removeAttribute("title");
+      categoriesSwitchContainer.style.cursor = "pointer";
+    }
+
+    // Configure Hotkeys Toggle
+    if (hotkeysToggle) {
+      hotkeysToggle.removeAttribute("disabled");
+    }
+    if (hotkeysSwitchContainer) {
+      hotkeysSwitchContainer.removeAttribute("title");
+      hotkeysSwitchContainer.style.cursor = "pointer";
+    }
+
+    // Configure Groups Toggle
+    if (groupsToggle) {
+      groupsToggle.removeAttribute("disabled");
+    }
+    if (groupsSwitchContainer) {
+      groupsSwitchContainer.removeAttribute("title");
+      groupsSwitchContainer.style.cursor = "pointer";
+    }
+
+    // Configure Category Add Input
+    if (engineCategoryInput) {
+      engineCategoryInput.removeAttribute("disabled");
+      engineCategoryInput.placeholder = "e.g. Documentation";
+    }
+    if (categoryInputGroup) {
+      categoryInputGroup.removeAttribute("title");
+      categoryInputGroup.style.cursor = "default";
+    }
+
+    // Configure Groups Tab View
+    if (groupsActiveState) groupsActiveState.style.display = "flex";
+    
+    // Render Premium / Supporter Card
+    renderPremiumActiveCard(status);
+
+    // Reload engines, hotkeys, and groups
     chrome.storage.sync.get(["engines", "hotkeys", "groups"], (data) => {
       const engines = data.engines || DEFAULT_ENGINES;
       const hotkeys = data.hotkeys || {};
       const groups = data.groups || [];
-      renderEngines(engines, status.active);
-      renderHotkeys(engines, hotkeys, status.active);
-      renderGroups(groups, engines, status.active);
+      renderEngines(engines, true);
+      renderHotkeys(engines, hotkeys, true);
+      renderGroups(groups, engines, true);
       loadPreferencesSettings();
     });
   });
@@ -245,75 +177,74 @@ function renderPremiumActiveCard(status) {
   const premiumCard = document.getElementById("premium-card-body");
   if (!premiumCard) return;
   premiumCard.parentElement.classList.add("active-state");
-  const issuedText = status.issuedTo ? `<p class="premium-description" style="margin-top: 4px; font-weight: 600; color: #b45309;">Supporter License: ${status.issuedTo}</p>` : '';
+  const isSupporter = status.issuedTo && status.issuedTo !== "Community";
+  const issuedText = isSupporter ? `<p class="premium-description" style="margin-top: 4px; font-weight: 600; color: #b45309;">Supporter: ${status.issuedTo}</p>` : '';
+  
   premiumCard.innerHTML = `
     <div class="premium-header animate-fade-in">
-      <span class="premium-title">💎 Premium Status: Active</span>
-      <p class="premium-description">You have unlocked all Pro features! Thank you for supporting the development.</p>
+      <span class="premium-title">🎉 All Features Unlocked (100% Free)</span>
+      <p class="premium-description">Search Groups, Floating Bubble, Selection Shortcuts, and Categorization are unlocked for all users in v1.1!</p>
       ${issuedText}
     </div>
     <div class="premium-active-row animate-fade-in">
       <span class="premium-active-label">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #d97706;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #10B981;">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
-        License Active
+        Full Access Granted
       </span>
-      <button class="btn-deactivate" id="deactivate-btn">Deactivate</button>
+      <button class="btn-action-small" id="btn-toggle-supporter-drop" style="font-size: 11px; padding: 4px 8px;">
+        ${isSupporter ? 'Update Supporter Key' : 'Have a Supporter Key?'}
+      </button>
+      ${isSupporter ? `
+        <button class="btn-action-small danger" id="btn-remove-supporter-key" style="font-size: 11px; padding: 4px 8px; margin-left: 6px;" title="Remove supporter key">
+          Remove Key
+        </button>
+      ` : ''}
+    </div>
+    <div id="supporter-drop-container" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);">
+      <p class="premium-description" style="font-size: 11px; margin-bottom: 8px;">Supported on Ko-fi? Drop your <code>license.key</code> file below to display your supporter badge:</p>
+      <div class="license-drop-zone" id="license-drop-zone" style="padding: 12px;">
+        <span class="license-drop-zone-icon" style="font-size: 18px;">🔑</span>
+        <span class="license-drop-zone-text" style="font-size: 12px;">Drag & drop license.key file here</span>
+        <input type="file" id="license-file-input" class="license-file-input" accept=".key,.json">
+      </div>
+      <div class="premium-message" id="premium-message" style="margin-top: 6px;"></div>
     </div>
   `;
-  
-  document.getElementById("deactivate-btn").addEventListener("click", () => {
-    setPremiumStatus(false).then(() => {
-      chrome.storage.sync.set({ bubbleEnabled: false, categoriesEnabled: false, hotkeysEnabled: false, groupsEnabled: false }, () => {
+
+  const toggleBtn = document.getElementById("btn-toggle-supporter-drop");
+  const dropContainer = document.getElementById("supporter-drop-container");
+  if (toggleBtn && dropContainer) {
+    toggleBtn.addEventListener("click", () => {
+      dropContainer.style.display = dropContainer.style.display === "none" ? "block" : "none";
+    });
+  }
+
+  const removeBtn = document.getElementById("btn-remove-supporter-key");
+  if (removeBtn) {
+    removeBtn.addEventListener("click", () => {
+      chrome.storage.sync.remove(["premiumCode", "premiumIssuedTo", "premiumIssuedAt"], () => {
         checkAndRenderPremiumStatus();
       });
     });
-  });
-}
+  }
 
-function renderPremiumFormCard() {
-  const premiumCard = document.getElementById("premium-card-body");
-  if (!premiumCard) return;
-  premiumCard.parentElement.classList.remove("active-state");
-  premiumCard.innerHTML = `
-    <div class="premium-header">
-      <span class="premium-title">Unlock Premium Mode</span>
-      <p class="premium-description">Upload your <code>license.key</code> file received after supporting on Ko-fi to unlock all Pro features.</p>
-    </div>
-    
-    <!-- Drag & Drop Zone -->
-    <div class="license-drop-zone" id="license-drop-zone">
-      <span class="license-drop-zone-icon">🔑</span>
-      <span class="license-drop-zone-text">Drag & drop your license.key file here</span>
-      <span class="license-drop-zone-subtext">or click to browse files</span>
-      <input type="file" id="license-file-input" class="license-file-input" accept=".key,.json">
-    </div>
-    
-    <div class="premium-message" id="premium-message" style="margin-top: 8px;"></div>
-  `;
-
-  // Bind Drag and Drop events
+  // Bind drag & drop listeners for supporter license
   const dropZone = document.getElementById("license-drop-zone");
   const fileInput = document.getElementById("license-file-input");
-
   if (dropZone && fileInput) {
-    // Click on drop zone triggers file input click
     dropZone.addEventListener("click", () => {
       fileInput.click();
     });
-
-    // Drag events
     dropZone.addEventListener("dragover", (e) => {
       e.preventDefault();
       dropZone.classList.add("dragover");
     });
-
     dropZone.addEventListener("dragleave", () => {
       dropZone.classList.remove("dragover");
     });
-
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropZone.classList.remove("dragover");
@@ -322,8 +253,6 @@ function renderPremiumFormCard() {
         handleLicenseFile(files[0]);
       }
     });
-
-    // File input change
     fileInput.addEventListener("change", (e) => {
       const files = e.target.files;
       if (files.length > 0) {
@@ -348,27 +277,11 @@ function handleLicenseFile(file) {
 
     if (result.isValid) {
       message.className = "premium-message success animate-fade-in";
-      message.textContent = `Valid License! Activating Premium... ✨`;
+      message.textContent = `Valid Supporter License! Saving supporter badge... ✨`;
       
       setTimeout(() => {
         setPremiumStatus(true, "LICENSE_FILE", result.details).then(() => {
-          const bubbleToggle = document.getElementById("bubble-enabled-toggle");
-          const categoriesToggle = document.getElementById("categories-enabled-toggle");
-          const hotkeysToggle = document.getElementById("hotkeys-enabled-toggle");
-          const groupsToggle = document.getElementById("groups-enabled-toggle");
-
-          chrome.storage.sync.set({ 
-            bubbleEnabled: true, 
-            categoriesEnabled: true, 
-            hotkeysEnabled: true, 
-            groupsEnabled: true 
-          }, () => {
-            if (bubbleToggle) bubbleToggle.checked = true;
-            if (categoriesToggle) categoriesToggle.checked = true;
-            if (hotkeysToggle) hotkeysToggle.checked = true;
-            if (groupsToggle) groupsToggle.checked = true;
-            checkAndRenderPremiumStatus();
-          });
+          checkAndRenderPremiumStatus();
         });
       }, 1000);
     } else {
@@ -399,46 +312,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const hotkeysToggle = document.getElementById("hotkeys-enabled-toggle");
   const groupsSwitchContainer = document.getElementById("groups-switch-container");
   const groupsToggle = document.getElementById("groups-enabled-toggle");
-  const btnUnlockGroupsAction = document.getElementById("btn-unlock-groups-action");
-  const hotkeysCard = document.getElementById("hotkeys-card");
   const kofiLink = document.getElementById("kofi-link");
 
-  // Handle Switch clicks for lock guidance
-  if (bubbleSwitchContainer && bubbleToggle) {
-    bubbleSwitchContainer.addEventListener("click", (e) => {
-      if (bubbleToggle.disabled) {
-        e.preventDefault();
-        triggerPremiumGuidance();
-      }
-    });
-  }
-
-  if (categoriesSwitchContainer) {
-    categoriesSwitchContainer.addEventListener("click", (e) => {
-      if (categoriesToggle && categoriesToggle.disabled) {
-        e.preventDefault();
-        triggerPremiumGuidance();
-      }
-    });
-  }
-
-  if (hotkeysSwitchContainer) {
-    hotkeysSwitchContainer.addEventListener("click", (e) => {
-      if (hotkeysToggle && hotkeysToggle.disabled) {
-        e.preventDefault();
-        triggerPremiumGuidance();
-      }
-    });
-  }
-
-  if (groupsSwitchContainer) {
-    groupsSwitchContainer.addEventListener("click", (e) => {
-      if (groupsToggle && groupsToggle.disabled) {
-        e.preventDefault();
-        triggerPremiumGuidance();
-      }
-    });
-  }
 
   if (bubbleToggle) {
     bubbleToggle.addEventListener("change", () => {
@@ -483,30 +358,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Handle Hotkey Card click for lock guidance
-  if (hotkeysCard) {
-    hotkeysCard.addEventListener("click", (e) => {
-      getPremiumStatus().then((status) => {
-        if (!status.active) {
-          e.preventDefault();
-          triggerPremiumGuidance();
-        }
-      });
-    });
-  }
-
-  // Handle Unlock Groups Promo Button click
-  if (btnUnlockGroupsAction) {
-    btnUnlockGroupsAction.addEventListener("click", (e) => {
-      e.preventDefault();
-      // Navigate to Options Tab
-      const settingsTabBtn = document.querySelector('.tab-btn[data-tab="settings"]');
-      if (settingsTabBtn) {
-        settingsTabBtn.click();
-      }
-      triggerPremiumGuidance();
-    });
-  }
 
   // Open Ko-fi link in a new tab
   if (kofiLink) {

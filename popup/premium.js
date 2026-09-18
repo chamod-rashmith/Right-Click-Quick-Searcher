@@ -82,14 +82,15 @@ function setPremiumStatus(active, code = "", licenseDetails = null) {
 
 /**
  * Retrieves the current premium status from chrome.storage.sync
+ * All features are 100% free and unlocked in v1.1+.
  * @returns {Promise<{active: boolean, code: string, issuedTo: string, issuedAt: string}>}
  */
 function getPremiumStatus() {
   return new Promise((resolve) => {
     chrome.storage.sync.get(["premiumActive", "premiumCode", "premiumIssuedTo", "premiumIssuedAt"], (data) => {
       resolve({
-        active: !!data.premiumActive,
-        code: data.premiumCode || "",
+        active: true, // All features permanently unlocked for free
+        code: data.premiumCode || "FREE_COMMUNITY",
         issuedTo: data.premiumIssuedTo || "",
         issuedAt: data.premiumIssuedAt || ""
       });

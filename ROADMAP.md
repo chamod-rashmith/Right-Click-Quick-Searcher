@@ -17,9 +17,9 @@ flowchart TD
 
     P1["Phase 1: Core Stable Release<br/>(Q3 - Q4 2025)<br/>🟢 100% Completed"]:::done
     P2["Phase 2: Enhanced UI & Presets (Free)<br/>(Q1 - Q3 2026)<br/>🟡 75% Completed"]:::inprogress
-    P3["Phase 3: Premium Pro Activation (Paid)<br/>(Q1 - Q2 2026)<br/>🟢 100% Completed"]:::done
-    P4["Phase 4: AI & Cloud Sync (Pro)<br/>(Q4 2026 - Q1 2027)<br/>🔵 Planned"]:::planned
-    P5["Phase 5: Power-User & Enterprise (Pro)<br/>(Q2 - Q4 2027)<br/>🔵 Planned"]:::planned
+    P3["Phase 3: Power-User Suite (Free v1.1)<br/>(Q1 - Q2 2026)<br/>🟢 100% Completed"]:::done
+    P4["Phase 4: AI & Cloud Sync<br/>(Q4 2026 - Q1 2027)<br/>🔵 Planned"]:::planned
+    P5["Phase 5: Power-User & Enterprise<br/>(Q2 - Q4 2027)<br/>🔵 Planned"]:::planned
 
     P1 --> P2
     P1 --> P3
@@ -34,9 +34,9 @@ flowchart TD
 
 - **Phase 1: Core Stable Release** — `██████████` **100% Completed**
 - **Phase 2: Enhanced UI & Presets (Free)** — `████████░░` **80% In Progress**
-- **Phase 3: Premium Pro Activation (Paid)** — `██████████` **100% Completed**
-- **Phase 4: AI & Cloud Sync (Pro)** — `░░░░░░░░░░` **0% Planned**
-- **Phase 5: Power-User & Enterprise (Pro)** — `░░░░░░░░░░` **0% Planned**
+- **Phase 3: Power-User Suite (100% Free)** — `██████████` **100% Completed**
+- **Phase 4: AI & Cloud Sync** — `░░░░░░░░░░` **0% Planned**
+- **Phase 5: Power-User & Enterprise** — `░░░░░░░░░░` **0% Planned**
 
 ---
 
@@ -65,14 +65,18 @@ flowchart TD
 
 ---
 
-## 💎 Phase 3: Premium Pro Activation (Paid Tier) (Q1 - Q2 2026)
-*Focus: Premium productivity, deep browser integrations, and advanced workflow utilities.*
+## 💎 Phase 3: Power-User Suite — 100% Free & Unlocked (v1.1)
+*Focus: Power productivity, deep browser integrations, and advanced workflow utilities — unlocked for everyone.*
 
-- [x] **Premium Activation & Verification** `[DONE 🟢 - Q2 2026]` — A secure offline cryptographic verification system using `.key` files generated from Ko-fi purchases.
+> [!IMPORTANT]
+> **Update v1.1 Release:** All features (Multi-Search Groups, Inline Hover Search Bubble, Custom Shortcuts, and Category Grouping) are now **100% free and unlocked for all users**! Optional supporter licensing remains available for users who want to sponsor the project on Ko-fi.
+
+- [x] **All Features Unlocked For Free** `[DONE 🟢 - v1.1]` — Permanent free access to all search tools with no paywall or license requirement.
 - [x] **Custom Sub-menus & Grouping** `[DONE 🟢 - Q2 2026]` — Nest search engines into custom categories (e.g., "Dev Tools", "Reference") to clean up the main context menu.
 - [x] **Multi-Search (Concurrent Tabs)** `[DONE 🟢 - Q2 2026]` — Create custom "Search Groups" to open searches in multiple tabs/engines simultaneously with one click.
 - [x] **Inline Hover Search Bubble** `[DONE 🟢 - Q2 2026]` — A sleek, floating highlight widget that appears above text selection, allowing instant searches without right-clicking.
 - [x] **Custom Keyboard Shortcuts (Hotkeys)** `[DONE 🟢 - Q2 2026]` — Configure keyboard shortcuts (e.g., `Alt + 1` to search selected text on Google) for ultimate speed.
+- [x] **Supporter License Verification** `[DONE 🟢 - Q2 2026]` — Offline cryptographic verification for voluntary Ko-fi supporter badges.
 
 ---
 
@@ -96,31 +100,31 @@ flowchart TD
 
 ---
 
-## 🔒 Pro vs Free Feature Matrix
+## 🔒 Feature Matrix (v1.1+ All Free)
 
-| Feature | Free Version | Premium Pro ($1.99/mo or $12 Lifetime) | Status |
+| Feature | Community (Free) | Ko-fi Supporter (Optional Tip) | Status |
 | :--- | :---: | :---: | :---: |
-| **Max Custom Engines** | Up to 5 custom | Unlimited | Completed 🟢 |
+| **Max Custom Engines** | Unlimited | Unlimited | Completed 🟢 |
 | **Default Presets Catalog** | Yes | Yes | Completed 🟢 |
 | **Menu Reordering (Drag & Drop)**| Yes | Yes | Completed 🟢 |
 | **Standard Themes (Light/Dark)** | Yes | Yes | In Progress 🟡 |
 | **Custom Emoji / Icons Selector**| Yes | Yes | In Progress 🟡 |
 | **Import / Export Settings** | Yes (Local JSON) | Yes | Planned 🔵 |
 | **Local Search Analytics** | Yes | Yes (Detailed Graphs) | Completed 🟢 |
-| **Custom Subfolders / Sub-menus**| ❌ (Flat menu only) | Yes | Completed 🟢 |
-| **Multi-Search (Concurrent tabs)**| ❌ | Yes | Completed 🟢 |
-| **Floating Hover Bubble** | ❌ | Yes | Completed 🟢 |
-| **PDF Bubble Search (PDF.js)** | ❌ | Yes | Planned 🔵 |
-| **Custom Hotkeys / Shortcuts** | ❌ | Yes | Completed 🟢 |
-| **Smart Clipboard Searcher** | ❌ | Yes | Planned 🔵 |
-| **Custom CSS Hover Bubble** | ❌ | Yes | Planned 🔵 |
-| **AI Explain & Side-panel** | ❌ | Yes (Bring Your Own API Key) | Planned 🔵 |
-| **Cross-Device Cloud Sync** | ❌ (Local storage only) | Yes | Planned 🔵 |
-| **Search Query Scripting (JS)** | ❌ | Yes | Planned 🔵 |
-| **Private / Incognito Routing** | ❌ | Yes | Planned 🔵 |
-| **Enterprise Team Sync** | ❌ | Yes | Planned 🔵 |
+| **Custom Subfolders / Sub-menus**| Yes | Yes | Completed 🟢 |
+| **Multi-Search (Concurrent tabs)**| Yes | Yes | Completed 🟢 |
+| **Floating Hover Bubble** | Yes | Yes | Completed 🟢 |
+| **PDF Bubble Search (PDF.js)** | Yes | Yes | Planned 🔵 |
+| **Custom Hotkeys / Shortcuts** | Yes | Yes | Completed 🟢 |
+| **Smart Clipboard Searcher** | Yes | Yes | Planned 🔵 |
+| **Custom CSS Hover Bubble** | Yes | Yes | Planned 🔵 |
+| **AI Explain & Side-panel** | Yes (Bring Your Own API Key) | Yes | Planned 🔵 |
+| **Cross-Device Cloud Sync** | Local storage | Cloud Sync | Planned 🔵 |
+| **Search Query Scripting (JS)** | Yes | Yes | Planned 🔵 |
+| **Private / Incognito Routing** | Yes | Yes | Planned 🔵 |
+| **Enterprise Team Sync** | N/A | Enterprise Repo | Planned 🔵 |
 
 ---
 
 > [!TIP]
-> **To activate Premium Pro:** Go to the extension settings, head to the "Premium" tab, and upload your Ko-fi transaction `license.key` file. Thank you for supporting the project!
+> **Supporter Badges:** If you love Quick Searcher and want to support its active development, you can sponsor on Ko-fi. You'll receive an optional `license.key` file to display your Supporter badge in settings! Thank you for supporting open development!

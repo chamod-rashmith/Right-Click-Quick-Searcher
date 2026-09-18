@@ -141,3 +141,15 @@ test('Release Checklist - Security Check for Private Dev Keys Reference', (t) =>
     });
   });
 });
+
+test('Release Checklist - Store Listing Metadata Constraints', (t) => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+
+  // Chrome Web Store metadata limits
+  assert.ok(manifest.name.length <= 45, `Manifest name "${manifest.name}" exceeds Chrome Web Store limit of 45 chars`);
+  assert.ok(manifest.description.length <= 132, `Manifest description exceeds Chrome Web Store limit of 132 chars (was ${manifest.description.length})`);
+  assert.strictEqual(manifest.description, pkg.description, 'Manifest description must match package.json description');
+  assert.ok(pkg.version.startsWith(manifest.version), `Package version ${pkg.version} must align with manifest version ${manifest.version}`);
+});
+

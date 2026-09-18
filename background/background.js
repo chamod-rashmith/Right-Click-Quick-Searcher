@@ -34,24 +34,33 @@ function getEngineEmoji(engine) {
   return "🚀"; // Default fallback emoji
 }
 
-// Add an entry to the search history in local storage (capped at 500 items)
-function addToHistory(query, engineName, url) {
-  if (!query || !engineName || !url) return;
+// Add multiple entries to the search history in local storage (capped at 500 items)
+function addMultipleToHistory(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return;
+  const validEntries = entries.filter(e => e && e.query && e.engineName && e.url);
+  if (validEntries.length === 0) return;
+
   chrome.storage.local.get({ history: [] }, (data) => {
     let history = data.history || [];
-    const newEntry = {
-      id: "hist_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
-      query: query.trim(),
-      engineName: engineName,
-      url: url,
-      timestamp: Date.now()
-    };
-    history.unshift(newEntry);
+    const now = Date.now();
+    const newItems = validEntries.map((item, idx) => ({
+      id: "hist_" + (now + idx) + "_" + Math.random().toString(36).substr(2, 5),
+      query: item.query.trim(),
+      engineName: item.engineName,
+      url: item.url,
+      timestamp: now
+    }));
+    history.unshift(...newItems);
     if (history.length > 500) {
       history = history.slice(0, 500);
     }
     chrome.storage.local.set({ history });
   });
+}
+
+// Add an entry to the search history in local storage (capped at 500 items)
+function addToHistory(query, engineName, url) {
+  addMultipleToHistory([{ query, engineName, url }]);
 }
 
 // Rebuild context menus from stored settings
@@ -62,15 +71,15 @@ function initializeContextMenus() {
     }
     chrome.storage.sync.get(["engines", "premiumActive", "categoriesEnabled", "groups", "groupsEnabled"], (data) => {
       const engines = data.engines || DEFAULT_ENGINES;
-      const isPremium = !!data.premiumActive;
+      const isPremium = true; // All features unlocked for free in v1.1
       const categoriesEnabled = data.categoriesEnabled !== false;
       const groupsEnabled = data.groupsEnabled !== false;
       const groups = data.groups || [];
       const createdCategories = new Set();
 
       // Create Groups Context Menus
-      if (isPremium && groupsEnabled && groups.length > 0) {
-        const enabledGroups = groups.filter(g => g.enabled);
+      if (groupsEnabled && groups.length > 0) {
+        const enabledGroups = groups.filter(g => g.enabled && Array.isArray(g.engines) && g.engines.length > 0);
         if (enabledGroups.length > 0) {
           chrome.contextMenus.create({
             id: "parent_groups",
@@ -100,7 +109,7 @@ function initializeContextMenus() {
       engines.forEach((engine) => {
         if (engine.enabled) {
           const emoji = getEngineEmoji(engine);
-          const category = (isPremium && categoriesEnabled && engine.category) ? engine.category.trim() : "";
+          const category = (categoriesEnabled && engine.category) ? engine.category.trim() : "";
 
           if (category) {
             // Generate a unique ID for the category sub-menu parent item
@@ -148,11 +157,44 @@ function initializeContextMenus() {
 }
 
 // Setup listeners
-// Setup listeners
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.sync.get("engines", (data) => {
+chrome.runtime.onInstalled.addListener((details) => {
+  chrome.storage.sync.get([
+    "engines",
+    "bubbleEnabled",
+    "categoriesEnabled",
+    "groupsEnabled",
+    "hotkeysEnabled",
+    "v1_1_migrated"
+  ], (data) => {
+    const toSet = {};
     if (!data.engines) {
-      chrome.storage.sync.set({ engines: DEFAULT_ENGINES }, () => {
+      toSet.engines = DEFAULT_ENGINES;
+    }
+
+    // Ensure all features are enabled by default for fresh installs and v1.0 upgrades
+    if (!data.v1_1_migrated) {
+      toSet.v1_1_migrated = true;
+      if (data.bubbleEnabled === undefined || details?.reason === "update") {
+        toSet.bubbleEnabled = true;
+      }
+      if (data.categoriesEnabled === undefined || details?.reason === "update") {
+        toSet.categoriesEnabled = true;
+      }
+      if (data.groupsEnabled === undefined || details?.reason === "update") {
+        toSet.groupsEnabled = true;
+      }
+      if (data.hotkeysEnabled === undefined || details?.reason === "update") {
+        toSet.hotkeysEnabled = true;
+      }
+    } else {
+      if (data.bubbleEnabled === undefined) toSet.bubbleEnabled = true;
+      if (data.categoriesEnabled === undefined) toSet.categoriesEnabled = true;
+      if (data.groupsEnabled === undefined) toSet.groupsEnabled = true;
+      if (data.hotkeysEnabled === undefined) toSet.hotkeysEnabled = true;
+    }
+
+    if (Object.keys(toSet).length > 0) {
+      chrome.storage.sync.set(toSet, () => {
         initializeContextMenus();
       });
     } else {
@@ -191,18 +233,20 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       if (group && info.selectionText) {
         const queryText = info.selectionText.trim();
         const encodedText = encodeURIComponent(queryText);
+        const historyEntries = [];
         
         group.engines.forEach((engineId) => {
           const engine = engines.find(e => e.id === engineId);
           if (engine) {
             const targetUrl = engine.url.replace("%s", encodedText);
-            
-            // Save search to history
-            addToHistory(queryText, engine.name, targetUrl);
-            
+            historyEntries.push({ query: queryText, engineName: engine.name, url: targetUrl });
             chrome.tabs.create({ url: targetUrl });
           }
         });
+
+        if (historyEntries.length > 0) {
+          addMultipleToHistory(historyEntries);
+        }
       }
     });
     return;

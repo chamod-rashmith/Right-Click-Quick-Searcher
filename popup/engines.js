@@ -177,121 +177,108 @@ function renderEngines(engines, isPremiumActive) {
     categoryLabel.textContent = "Category:";
     categoryContainer.appendChild(categoryLabel);
 
-    if (!isPremiumActive) {
-      const lockedBadge = document.createElement("div");
-      lockedBadge.className = "category-locked-badge";
-      lockedBadge.innerHTML = `🔒 <span>Group</span>`;
-      lockedBadge.title = "Activate Premium to group search engines into sub-menus";
-      lockedBadge.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        triggerPremiumGuidance();
-      });
-      categoryContainer.appendChild(lockedBadge);
-    } else {
-      const select = document.createElement("select");
-      select.className = "engine-category-select";
-      select.setAttribute("data-id", engine.id);
+    const select = document.createElement("select");
+    select.className = "engine-category-select";
+    select.setAttribute("data-id", engine.id);
 
-      const optNone = document.createElement("option");
-      optNone.value = "";
-      optNone.textContent = "None (Main Menu)";
-      if (!engine.category) {
-        optNone.selected = true;
-      }
-      select.appendChild(optNone);
-
-      const categories = [...new Set(engines.map(e => e.category).filter(Boolean))];
-      categories.forEach((cat) => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        if (engine.category === cat) {
-          opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-
-      const optNew = document.createElement("option");
-      optNew.value = "__new__";
-      optNew.textContent = "+ New Category...";
-      select.appendChild(optNew);
-
-      categoryContainer.appendChild(select);
-
-      select.addEventListener("mousedown", (e) => {
-        e.stopPropagation();
-      });
-
-      select.addEventListener("change", () => {
-        const val = select.value;
-        if (val === "__new__") {
-          select.style.display = "none";
-
-          const inputWrapper = document.createElement("div");
-          inputWrapper.className = "new-category-input-wrapper";
-
-          const textInput = document.createElement("input");
-          textInput.type = "text";
-          textInput.className = "new-category-input";
-          textInput.placeholder = "New category...";
-          textInput.autocomplete = "off";
-
-          const saveBtn = document.createElement("button");
-          saveBtn.className = "btn-save-category";
-          saveBtn.title = "Save Category";
-          saveBtn.innerHTML = "✓";
-
-          const cancelBtn = document.createElement("button");
-          cancelBtn.className = "btn-cancel-category";
-          cancelBtn.title = "Cancel";
-          cancelBtn.innerHTML = "✗";
-
-          inputWrapper.appendChild(textInput);
-          inputWrapper.appendChild(saveBtn);
-          inputWrapper.appendChild(cancelBtn);
-          categoryContainer.appendChild(inputWrapper);
-
-          textInput.focus();
-
-          inputWrapper.addEventListener("mousedown", (ev) => {
-            ev.stopPropagation();
-          });
-
-          saveBtn.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const newCat = textInput.value.trim();
-            if (newCat) {
-              updateEngineCategory(engine.id, newCat);
-            } else {
-              updateEngineCategory(engine.id, "");
-            }
-          });
-
-          textInput.addEventListener("keydown", (ev) => {
-            ev.stopPropagation();
-            if (ev.key === "Enter") {
-              ev.preventDefault();
-              saveBtn.click();
-            } else if (ev.key === "Escape") {
-              ev.preventDefault();
-              cancelBtn.click();
-            }
-          });
-
-          cancelBtn.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            inputWrapper.remove();
-            select.style.display = "";
-            select.value = engine.category || "";
-          });
-        } else {
-          updateEngineCategory(engine.id, val);
-        }
-      });
+    const optNone = document.createElement("option");
+    optNone.value = "";
+    optNone.textContent = "None (Main Menu)";
+    if (!engine.category) {
+      optNone.selected = true;
     }
+    select.appendChild(optNone);
+
+    const categories = [...new Set(engines.map(e => e.category).filter(Boolean))];
+    categories.forEach((cat) => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      if (engine.category === cat) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+
+    const optNew = document.createElement("option");
+    optNew.value = "__new__";
+    optNew.textContent = "+ New Category...";
+    select.appendChild(optNew);
+
+    categoryContainer.appendChild(select);
+
+    select.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+    });
+
+    select.addEventListener("change", () => {
+      const val = select.value;
+      if (val === "__new__") {
+        select.style.display = "none";
+
+        const inputWrapper = document.createElement("div");
+        inputWrapper.className = "new-category-input-wrapper";
+
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.className = "new-category-input";
+        textInput.placeholder = "New category...";
+        textInput.autocomplete = "off";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "btn-save-category";
+        saveBtn.title = "Save Category";
+        saveBtn.innerHTML = "✓";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn-cancel-category";
+        cancelBtn.title = "Cancel";
+        cancelBtn.innerHTML = "✗";
+
+        inputWrapper.appendChild(textInput);
+        inputWrapper.appendChild(saveBtn);
+        inputWrapper.appendChild(cancelBtn);
+        categoryContainer.appendChild(inputWrapper);
+
+        textInput.focus();
+
+        inputWrapper.addEventListener("mousedown", (ev) => {
+          ev.stopPropagation();
+        });
+
+        saveBtn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const newCat = textInput.value.trim();
+          if (newCat) {
+            updateEngineCategory(engine.id, newCat);
+          } else {
+            updateEngineCategory(engine.id, "");
+          }
+        });
+
+        textInput.addEventListener("keydown", (ev) => {
+          ev.stopPropagation();
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            saveBtn.click();
+          } else if (ev.key === "Escape") {
+            ev.preventDefault();
+            cancelBtn.click();
+          }
+        });
+
+        cancelBtn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          inputWrapper.remove();
+          select.style.display = "";
+          select.value = engine.category || "";
+        });
+      } else {
+        updateEngineCategory(engine.id, val);
+      }
+    });
 
     infoDiv.appendChild(categoryContainer);
     // -----------------------
@@ -551,15 +538,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Bind click on custom category input group to guide free tier users to premium unlock
-  if (categoryInputGroup && engineCategoryInput) {
-    categoryInputGroup.addEventListener("click", (e) => {
-      if (engineCategoryInput.disabled) {
-        e.preventDefault();
-        triggerPremiumGuidance();
-      }
-    });
-  }
 
   // Handle adding custom engine
   if (addForm) {
@@ -575,10 +553,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      getPremiumStatus().then((status) => {
-        const category = (status.active && engineCategoryInput) ? engineCategoryInput.value.trim() : "";
+      const category = engineCategoryInput ? engineCategoryInput.value.trim() : "";
 
-        chrome.storage.sync.get("engines", (data) => {
+      chrome.storage.sync.get("engines", (data) => {
           const engines = data.engines || DEFAULT_ENGINES;
 
           const newEngine = {
@@ -592,12 +569,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
           const updated = [...engines, newEngine];
           chrome.storage.sync.set({ engines: updated }, () => {
-            renderEngines(updated, status.active);
+            renderEngines(updated, true);
             // Reset form
             addForm.reset();
           });
         });
       });
-    });
-  }
+    }
 });

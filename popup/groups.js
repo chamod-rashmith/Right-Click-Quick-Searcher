@@ -13,17 +13,13 @@ function loadGroups() {
   });
 }
 
-function renderGroups(groups, engines, isPremiumActive) {
+function renderGroups(groups, engines, isPremiumActive = true) {
   const groupsList = document.getElementById("groups-list");
   const groupEnginesCheckboxes = document.getElementById("group-engines-checkboxes");
   if (!groupsList || !groupEnginesCheckboxes) return;
   
   groupsList.innerHTML = "";
   groupEnginesCheckboxes.innerHTML = "";
-  
-  if (!isPremiumActive) {
-    return; // Handled by locked vs active view toggles in checkAndRenderPremiumStatus
-  }
   
   // 1. Render Group List
   if (groups.length === 0) {

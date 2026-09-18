@@ -1,26 +1,29 @@
 # 🔍 Right-Click Quick Searcher
 
-A premium, modern Chrome extension that lets you highlight text on any webpage, right-click, and instantly search for it across default and custom search engines.
+A fast, modern browser extension that lets you highlight text on any webpage, right-click, and instantly search for it across default and custom search engines.
 
-It features a beautiful glassmorphic settings dashboard to manage your search engines and incorporates dynamic emoji indicators in the context menu to give it a rich, modern feel.
+Featuring a sleek glassmorphic settings dashboard, floating hover search bubbles, custom selection hotkeys, multi-search groups, and category organization — **all 100% free and unlocked in v1.1**!
 
 ---
 
-## ✨ Features
+## ✨ Features (All 100% Free)
 
-- **Double-Click & Search**: Highlight any word or phrase, right-click, and search immediately.
-- **Emoji-Enhanced Context Menu**: High-visibility emoji icons next to search engines in the right-click menu (e.g. 🔍 Google, 📖 Wikipedia, 🎥 YouTube, 🔎 DuckDuckGo).
-- **Custom Engines**: Add any custom search engine (like YouTube, GitHub, Translate) by simply entering its search URL with a `%s` placeholder.
-- **Auto-Favicon Fetching**: Custom engines automatically fetch and display their respective high-res favicons in the settings dashboard.
-- **Live Sync Settings**: Enabling/disabling or adding/deleting engines updates your context menu instantly across all active browser windows.
-- **Stunning UI**: Designed with **Plus Jakarta Sans** typography, soft micro-interactions, fade-in animations, custom-themed scrollbars, and an iOS-style smooth toggle.
+- **Instant Context Menu Search**: Highlight any word or phrase, right-click, and search immediately across your favorite or custom search engines.
+- **Floating Hover Search Bubble**: A sleek, glassmorphic floating search bar appearing directly above highlighted text for one-click searching without opening the context menu.
+- **Custom Keyboard Shortcuts (Hotkeys)**: Assign custom shortcuts (e.g. `Alt + G`, `Ctrl + Shift + Y`) to search selected text on any engine in a millisecond.
+- **Multi-Search Groups**: Group multiple search engines together to trigger multi-tab searches simultaneously with a single click.
+- **Custom Categories & Sub-menus**: Organize search engines into tidy sub-menus (e.g. "Dev Tools", "Reference") to declutter your browser context menu.
+- **Custom Engines & URL Templates**: Add any custom search provider, documentation hub, or internal tool using `%s` query placeholders.
+- **Auto-Favicon Fetching**: Automatically loads high-res site favicons with fallback emoji icons for rapid visual identification.
+- **Local Search History & Analytics**: View your recent search history, search trends, daily averages, and engine usage distributions with zero external tracking.
+- **Stunning UI**: Designed with **Plus Jakarta Sans** typography, subtle micro-interactions, dark-mode styling, and smooth iOS-style controls.
 
 ---
 
 ## 🗺️ Product Roadmap
 
 Stay updated with our feature release schedule and milestones! Check out our detailed **[Product Roadmap](ROADMAP.md)** to explore:
-- 🟢 **Phase 1 & 3**: Core features and Premium Pro features (Sub-menus, Multi-Search, Shortcuts, and License Verification) — **100% Completed**.
+- 🟢 **Phase 1 & 3**: Core features and Power-User Suite (Sub-menus, Multi-Search Groups, Hover Bubble, Shortcuts) — **100% Free & Completed in v1.1**.
 - 🟡 **Phase 2**: UI/UX enhancements and local settings backup/analytics — **80% In Progress**.
 - 🔵 **Phase 4 & 5**: AI Integration, side-panel tools, cloud sync, and enterprise collaboration — **Planned**.
 

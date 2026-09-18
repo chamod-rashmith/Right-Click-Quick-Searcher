@@ -20,13 +20,13 @@ To generate a clean production-ready `.zip` archive:
 ```bash
 npm run package
 ```
-*This command runs `scripts/package.js` which automatically copies only the distribution files into a temporary folder, compresses them into `dist/right-click-quick-searcher-v1.0.zip`, and cleans up. Files like `scripts/`, `test/`, `license.key`, `private.pem`, and `.git/` are excluded for security and compliance.*
+*This command runs `scripts/package.js` which automatically copies only the distribution files into a temporary folder, compresses them into `dist/right-click-quick-searcher-v1.1.zip`, and cleans up. Files like `scripts/`, `test/`, `license.key`, `private.pem`, and `.git/` are excluded for security and compliance.*
 
 ---
 
 ## 🔒 2. Security & Licensing Checklist
 
-- **Private Key (`scripts/private.pem`)**: This key is used to sign offline licenses for the Premium tier. **Never** include this key in the zip bundle submitted to the web stores. The packaging script handles this automatically.
+- **Private Key (`scripts/private.pem`)**: This key is used to sign offline licenses for supporter verification. **Never** include this key in the zip bundle submitted to the web stores. The packaging script handles this automatically.
 - **Embedded Public Key**: The public key is safely embedded in `popup/premium.js` to cryptographically verify license keys offline. No secret details are leaked in the client-side code.
 
 ---
@@ -37,7 +37,7 @@ When uploading the ZIP to the [Chrome Developer Dashboard](https://developer.chr
 
 ### A. Host Permissions Justification
 Chrome Web Store reviewers require a clear reason for requesting `<all_urls>` permission. Use this justification:
-> *"The extension requires access to all URLs to inject a lightweight content script that displays a floating search bubble helper above selected text on any webpage. This allows premium users to instantly search their highlighted queries without relying on the context menu."*
+> *"The extension requires access to all URLs to inject a lightweight content script that displays a floating search bubble helper above selected text on any webpage. This allows users to instantly search their highlighted queries without relying on the context menu."*
 
 ### B. User Data Privacy
 - Under **Privacy Practices**, declare that the extension does not collect or transmit user data to external servers. All search history and configuration data remain strictly inside the user's local browser storage (`chrome.storage.local` and `chrome.storage.sync`).
