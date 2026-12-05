@@ -1,5 +1,9 @@
 # 🔍 Right-Click Quick Searcher
 
+[![Tests](https://github.com/chamod-rashmith/Right-Click-Quick-Searcher/actions/workflows/test.yml/badge.svg)](https://github.com/chamod-rashmith/Right-Click-Quick-Searcher/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/right-click-quick-searche/cgahhmankgihlhfccgmaceehjofoelle)
+
 A fast, modern browser extension that lets you highlight text on any webpage, right-click, and instantly search for it across default and custom search engines.
 
 Featuring a sleek glassmorphic settings dashboard, floating hover search bubbles, custom selection hotkeys, multi-search groups, and category organization — **all 100% free and unlocked in v1.1**!
@@ -79,8 +83,8 @@ Follow these quick steps to load the extension in Developer Mode:
 The project has been organized into modular folders to keep the code neat, maintainable, and scalable:
 
 - `background/` - Contains the extension's background service worker (`background.js`).
-- `content/` - Contains the content script (`content.js`) that handles the inline hover search bubble.
-- `popup/` - Contains the extension popup UI pages and styles (`popup.html`, `popup.css`, `popup.js`, and `premium.js`).
+- `content/` - Contains the content scripts (`bubble.js` for the floating hover search bubble, and `content.js` for selection/hotkey listeners).
+- `popup/` - Contains the extension popup UI pages, scripts, and modular stylesheets (`popup.html`, `popup.css`, `css/`, `popup.js`, etc.).
 - `manifest.json` - Configuration and metadata of the extension at the root.
 
 ---
@@ -101,8 +105,6 @@ If you find this extension useful and want to support its active development, co
 
 ## 📄 License
 
-Proprietary & Confidential. Copyright (c) 2026 **Rashmith C. Pramuditha**. All Rights Reserved.
+This project is open source under the **MIT License**. Copyright (c) 2026 **Rashmith C. Pramuditha**.
 
-This project is private, not open-source, and unauthorized copying, distribution, or modification of these files is strictly prohibited.
-
-For complete terms, please refer to the detailed [End User License Agreement (EULA)](LICENSE).
+For complete terms, please refer to the [MIT License](LICENSE).

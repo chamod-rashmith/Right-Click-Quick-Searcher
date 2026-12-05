@@ -1,84 +1,21 @@
-END USER LICENSE AGREEMENT (EULA) / PROPRIETARY SOFTWARE LICENSE
+MIT License
 
-Product: Right-Click Quick Searcher (Chrome Extension)
-Copyright (c) 2026 Rashmith C. Pramuditha. All Rights Reserved.
+Copyright (c) 2026 Rashmith C. Pramuditha
 
-IMPORTANT: PLEASE READ THIS END USER LICENSE AGREEMENT ("AGREEMENT" OR "LICENSE") CAREFULLY BEFORE DOWNLOADING, INSTALLING, COPYING, OR USING THIS SOFTWARE. BY DOWNLOADING, INSTALLING, OR USING THE SOFTWARE, YOU ARE AGREEING TO BE BOUND BY THE TERMS OF THIS AGREEMENT. IF YOU DO NOT AGREE TO THE TERMS OF THIS AGREEMENT, DO NOT DOWNLOAD, INSTALL, OR USE THE SOFTWARE.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
---------------------------------------------------------------------------------
-1. DEFINITIONS
---------------------------------------------------------------------------------
-- "Software" refers to the "Right-Click Quick Searcher" Chrome extension, including all compiled files, source code, scripts, assets, images, icons, documentation, updates, and upgrades provided to you by the Developer.
-- "Developer" refers to Rashmith C. Pramuditha (https://ko-fi.com/chamodrashmith).
-- "Licensee" ("You" or "Your") refers to the individual or legal entity downloading, installing, or using the Software.
-- "Free Tier" refers to the base features of the Software made available to users without financial charge.
-- "Premium Pro Tier" refers to the advanced features of the Software that require a paid upgrade (purchase via Ko-fi or other authorized payment channels) and activation.
-- "License Key" refers to the cryptographic `license.key` file or activation credential provided to the Licensee by the Developer upon purchase of the Premium Pro Tier.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
---------------------------------------------------------------------------------
-2. LICENSE GRANT
---------------------------------------------------------------------------------
-Subject to Your compliance with the terms and conditions of this Agreement, the Developer grants You a personal, limited, non-exclusive, non-transferable, non-sublicensable, and revocable license to:
-a) Install and use the Free Tier of the Software on any personal or business device.
-b) If a valid License Key has been purchased, install and activate the Premium Pro Tier features of the Software on devices owned or controlled by You, strictly for Your personal, non-commercial, or internal business use.
-
---------------------------------------------------------------------------------
-3. PREMIUM PRO tier AND LICENSE KEY POLICIES
---------------------------------------------------------------------------------
-- The license key (`license.key`) provided to You is personal and intended for a single user.
-- Sharing, publishing, distributing, renting, leasing, selling, or otherwise transferring Your License Key to any third party is strictly prohibited.
-- The Software contains offline and online cryptographic verification mechanisms. The Developer reserves the right to blacklist or revoke any License Key if unauthorized sharing, leakage, or abuse is detected.
-- Any attempt to bypass, modify, or tamper with the license verification code (e.g., in `popup/premium.js` or `scripts/test_verify.js`) will result in the immediate and automatic termination of Your license without refund.
-
---------------------------------------------------------------------------------
-4. LICENSE RESTRICTIONS
---------------------------------------------------------------------------------
-Except as expressly permitted under this Agreement or by applicable mandatory law, You shall not:
-a) Decompile, reverse engineer, disassemble, decrypt, or attempt to derive the source code of the Software.
-b) Modify, adapt, translate, enhance, or create derivative works of the Software or any portion thereof.
-c) Copy, reproduce, redistribute, host, or publish the Software, in whole or in part, to any public repository, Chrome Web Store listing, or other distribution channels without the Developer's prior written permission.
-d) Remove, alter, or obscure any proprietary notices, copyright markers, trademarks, or authorship credits within the Software files or user interface.
-e) Sublicense, sell, rent, lease, or distribute the Software, or utilize it to provide service bureau, time-sharing, or software-as-a-service (SaaS) offerings to third parties.
-
---------------------------------------------------------------------------------
-5. INTELLECTUAL PROPERTY AND OWNERSHIP
---------------------------------------------------------------------------------
-- The Software is licensed, not sold. 
-- The Developer retains all right, title, and interest in and to the Software, including but not limited to all patents, copyrights, trademarks, trade secrets, and other intellectual property rights.
-- All rights not expressly granted to You in this Agreement are reserved by the Developer.
-
---------------------------------------------------------------------------------
-6. DATA PRIVACY AND SECURITY
---------------------------------------------------------------------------------
-- The Software operates locally on Your browser. Your custom search engines, preferences, and local search history/analytics are stored locally using the Chrome Extension Storage API and are not transmitted to the Developer's servers, except where explicit cloud syncing features (if and when implemented) are opted into by You.
-- Verification of the Premium Pro Tier `license.key` is designed to run securely and offline locally, using cryptographic signatures. No personal usage tracking or search queries are sent to external entities.
-
---------------------------------------------------------------------------------
-7. DISCLAIMER OF WARRANTIES
---------------------------------------------------------------------------------
-THE SOFTWARE IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE DEVELOPER DISCLAIMS ALL WARRANTIES, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE DEVELOPER DOES NOT WARRANT THAT THE SOFTWARE WILL MEET YOUR REQUIREMENTS, THAT THE OPERATION OF THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE, OR THAT ANY DEFECTS IN THE SOFTWARE WILL BE CORRECTED.
-
---------------------------------------------------------------------------------
-8. LIMITATION OF LIABILITY
---------------------------------------------------------------------------------
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE DEVELOPER BE LIABLE FOR ANY SPECIAL, INCIDENTAL, INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER (INCLUDING, WITHOUT LIMITATION, DAMAGES FOR LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, LOSS OF INFORMATION, OR ANY OTHER PECUNIARY LOSS) ARISING OUT OF THE USE OF OR INABILITY TO USE THE SOFTWARE, EVEN IF THE DEVELOPER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. IN ANY CASE, THE DEVELOPER'S ENTIRE LIABILITY UNDER ANY PROVISION OF THIS AGREEMENT SHALL BE LIMITED TO THE AMOUNT ACTUALLY PAID BY YOU FOR THE SOFTWARE LICENSE.
-
---------------------------------------------------------------------------------
-9. TERM AND TERMINATION
---------------------------------------------------------------------------------
-- This Agreement is effective from the date You first download, install, or use the Software and shall remain in effect until terminated.
-- You may terminate this Agreement at any time by permanently deleting and uninstalling the Software from all Your devices.
-- This Agreement will terminate automatically and immediately without notice from the Developer if You fail to comply with any term or condition of this Agreement.
-- Upon termination, You must immediately cease all use of the Software and destroy all copies of the Software and any License Keys in Your possession.
-
---------------------------------------------------------------------------------
-10. GOVERNING LAW
---------------------------------------------------------------------------------
-This Agreement shall be governed by, and construed in accordance with, the laws of Sri Lanka, without reference to conflict of laws principles. Any legal action or proceeding arising under this Agreement will be subject to the exclusive jurisdiction of the courts of Sri Lanka.
-
---------------------------------------------------------------------------------
-11. CONTACT AND SUPPORT
---------------------------------------------------------------------------------
-For any licensing queries, support requests, custom feature inquiries, or issues with License Keys, please contact the Developer via:
-- Support / Donation Page: https://ko-fi.com/chamodrashmith
-- Repository: https://github.com/chamodrashmith/Right-Click-Quick-Searcher
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

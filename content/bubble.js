@@ -1,4 +1,9 @@
-﻿function renderBubbleUI(engines, text, rect, size) {
+﻿/**
+ * Floating Hover Search Bubble UI
+ * Renders, positions, resizes, and hides the Shadow DOM search bubble
+ * above highlighted text. Loaded before content.js via manifest.json.
+ */
+function renderBubbleUI(engines, text, rect, size) {
   currentSelectionRect = rect;
   bubbleSize = size || "medium";
 

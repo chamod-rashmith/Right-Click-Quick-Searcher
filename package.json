@@ -10,5 +10,5 @@
     "package:firefox": "node scripts/package.js firefox"
   },
   "author": "Rashmith C. Pramuditha",
-  "license": "Proprietary"
+  "license": "MIT"
 }
