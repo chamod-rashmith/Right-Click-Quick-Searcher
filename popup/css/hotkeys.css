@@ -1,0 +1,137 @@
+﻿/* Hotkeys Section */
+.hotkeys-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.hotkey-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--bg-app);
+  transition: all 0.2s ease;
+}
+
+.hotkey-item:hover {
+  border-color: var(--primary);
+  background-color: var(--bg-card);
+}
+
+.hotkey-engine-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+.hotkey-engine-logo {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+.hotkey-engine-name {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hotkey-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hotkey-input {
+  width: 110px;
+  padding: 6px 10px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hotkey-input:focus {
+  border-color: var(--primary);
+  background-color: var(--primary-glow);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.hotkey-input::placeholder {
+  color: var(--text-tip);
+  font-weight: 400;
+}
+
+.hotkey-input.recording {
+  border-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  animation: pulse 1.5s infinite;
+}
+
+.btn-clear-hotkey {
+  background: none;
+  border: none;
+  color: var(--text-tip);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-clear-hotkey:hover {
+  color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.hotkey-tip {
+  font-size: 11px;
+  color: var(--text-tip);
+  line-height: 1.4;
+  margin-top: 8px;
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Disabled state for non-premium */
+.hotkeys-container.disabled {
+  opacity: 0.6;
+}
+
+.hotkeys-container.disabled .hotkey-input {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
+
